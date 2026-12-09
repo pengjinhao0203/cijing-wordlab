@@ -109,7 +109,345 @@ function normalize(s){
   return s;
 }
 let state = loadState();
-function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){ console.warn('保存失败',e); } }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){ console.warn('保存失败',e); } scheduleAutoSync(); }
+
+/* ============================================================
+   云同步：GitHub 仓库文件 + 同步码
+   - 用户填入自己的 GitHub Token（需 repo 权限）与自定义同步码
+   - 相同 Token + 相同同步码 → 同一仓库下同一文件 → 跨设备共享进度
+   - 数据存为仓库 _sync/<同步码>.json，可用私有仓库保证隐私
+   - 同步内容：state（学习状态）、customWords、exam 导入标记/错题
+   ============================================================ */
+const SYNC = {
+  tokenKey:'cijing_sync_token_v1',
+  codeKey :'cijing_sync_code_v1',
+  repoKey :'cijing_sync_repo_v1',
+  gistKey :'cijing_sync_gist_v1', // 兼容旧键（sha 缓存）
+  metaKey :'cijing_sync_meta_v1',
+  autoKey :'cijing_sync_auto_v1',
+  defaultRepo:'pengjinhao0203/cijing-wordlab',
+  api     :'https://api.github.com'
+};
+function cfgGet(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
+function cfgSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function cfgDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function syncCodeValid(c){ return /^[A-Za-z0-9_-]{4,32}$/.test(c||''); }
+
+/* 判断词状态是否"有效"（有学习痕迹），只同步这些词以免载荷超 1MB */
+function isActiveWordState(s){
+  if(!s) return false;
+  if(s.seen||s.learned) return true;
+  if((s.streak||0)>0 || (s.errorCount||0)>0 || (s.intervalIdx||0)>0) return true;
+  if(s.lastReview) return true;
+  const m=s.mastery; if(m && [m.formR,m.formP,m.meaningR,m.meaningP,m.useR,m.useP].some(v=>(v||0)>0)) return true;
+  return false;
+}
+/* 构造云端载荷（精简快照：仅含有效词状态） */
+function buildSyncPayload(){
+  let examIds=[];
+  try{ examIds = JSON.parse(localStorage.getItem('cijing_exam_ids_v1')||'[]'); }catch(e){}
+  const slimWords={};
+  Object.keys(state.words).forEach(id=>{ if(isActiveWordState(state.words[id])) slimWords[id]=state.words[id]; });
+  const slimState = Object.assign({}, state, { words: slimWords });
+  return {
+    app:'cijing-wordlab', ver:2, updatedAt:Date.now(),
+    device:navigator.userAgent.slice(0,120),
+    stats:{ words:Object.keys(slimWords).length, errors:state.errors.length, streak:state.streak },
+    state: slimState,
+    customWords: customWords,
+    examImported: localStorage.getItem('cijing_exam_imported_v1')==='1',
+    examIds: examIds
+  };
+}
+
+/* 当前同步仓库与文件路径 */
+function syncRepo(){ return cfgGet(SYNC.repoKey) || SYNC.defaultRepo; }
+function syncPath(code){ return '_sync/' + code + '.json'; }
+
+/* GitHub REST 请求（带 token 与 CORS） */
+async function ghFetch(path, token, opts){
+  opts = opts||{};
+  const headers = {
+    'Accept':'application/vnd.github+json',
+    'Authorization':'Bearer '+token,
+    'X-GitHub-Api-Version':'2022-11-28'
+  };
+  if(opts.body) headers['Content-Type']='application/json';
+  let res;
+  try{
+    res = await fetch(SYNC.api+path, Object.assign({method:'GET',headers},opts));
+  }catch(e){
+    throw new Error('网络不可用，请检查连接');
+  }
+  let data=null;
+  const txt = await res.text();
+  try{ data = txt?JSON.parse(txt):null; }catch(e){}
+  if(!res.ok){
+    let msg = (data && data.message) || ('HTTP '+res.status);
+    if(res.status===401) msg='Token 无效或已过期';
+    else if(res.status===403 && /rate limit/i.test(msg)) msg='API 请求过于频繁，请稍后再试';
+    else if(res.status===404) msg='仓库或同步码不存在（检查仓库名与 Token 权限）';
+    throw new Error(msg);
+  }
+  return data;
+}
+
+/* UTF-8 安全的 base64 编解码（处理中文） */
+function utf8ToB64(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin=''; for(let i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64ToUtf8(b64){
+  const bin = atob(b64.replace(/\s/g,''));
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+/* 读取云端文件：返回 {content, sha} 或 null */
+async function fetchRemoteFile(token, repo, path){
+  try{
+    const data = await ghFetch('/repos/'+repo+'/contents/'+path, token);
+    let content = data.content ? b64ToUtf8(data.content) : '';
+    // 兜底：文件 >1MB 时 contents API 的 content 为空，需走 git blob
+    if(!content && data.git_url){
+      const blob = await ghFetch(data.git_url.replace(SYNC.api,''), token);
+      if(blob && blob.content) content = b64ToUtf8(blob.content);
+    }
+    return { content: content, sha: data.sha };
+  }catch(e){
+    if(/不存在/.test(e.message)) return null; // 404 → 文件尚不存在
+    throw e;
+  }
+}
+
+/* 上传：本机 → 云端（创建或更新仓库文件） */
+async function syncUpload(silent){
+  const token=cfgGet(SYNC.tokenKey), code=cfgGet(SYNC.codeKey), repo=syncRepo();
+  if(!token||!code){ if(!silent) toast('请先填写 Token 和同步码'); return false; }
+  setSyncBusy(true, silent);
+  try{
+    const path = syncPath(code);
+    const payload = buildSyncPayload();
+    const contentB64 = utf8ToB64(JSON.stringify(payload,null,2));
+    // 先尝试读取现有文件拿 sha（更新需要 sha）
+    let sha = null;
+    try{ const remote = await fetchRemoteFile(token, repo, path); sha = remote && remote.sha; }catch(e){}
+    const body = { message:'sync: '+code+' @'+new Date(payload.updatedAt).toISOString(), content:contentB64 };
+    if(sha) body.sha = sha;
+    await ghFetch('/repos/'+repo+'/contents/'+path, token, { method:'PUT', body:JSON.stringify(body) });
+    cfgSet(SYNC.metaKey, JSON.stringify({at:payload.updatedAt, code:code, repo:repo}));
+    if(!silent) toast('↑ 已上传到云端');
+    updateSyncBadge();
+    return true;
+  }catch(e){
+    if(!silent) toast('上传失败：'+e.message);
+    console.warn('syncUpload',e);
+    return false;
+  }finally{ setSyncBusy(false, silent); }
+}
+
+/* 下载：云端 → 本机（整包覆盖） */
+async function syncDownload(){
+  const token=cfgGet(SYNC.tokenKey), code=cfgGet(SYNC.codeKey), repo=syncRepo();
+  if(!token||!code){ toast('请先填写 Token 和同步码'); return; }
+  setSyncBusy(true);
+  try{
+    const remote = await fetchRemoteFile(token, repo, syncPath(code));
+    if(!remote || !remote.content){ toast('云端还没有这个同步码的数据，请先上传'); return; }
+    const payload = JSON.parse(remote.content);
+    if(!payload || !payload.state) throw new Error('云端数据格式不正确');
+    applyRemoteState(payload);
+    cfgSet(SYNC.metaKey, JSON.stringify({at:payload.updatedAt||Date.now(), code:code, repo:repo}));
+    toast('↓ 已同步云端进度');
+    updateSyncBadge();
+    renderSyncPanel();
+  }catch(e){
+    toast('下载失败：'+e.message);
+    console.warn('syncDownload',e);
+  }finally{ setSyncBusy(false); }
+}
+
+/* 应用远端数据到本地 */
+let suppressAutoSync = false;
+function applyRemoteState(payload){
+  suppressAutoSync = true;
+  try{
+    if(payload.state) state = normalize(payload.state);
+    if(Array.isArray(payload.customWords)) customWords = payload.customWords.slice();
+    try{ localStorage.setItem('cijing_custom_words_v1', JSON.stringify(customWords)); }catch(e){}
+    if(payload.examImported!==undefined) try{ localStorage.setItem('cijing_exam_imported_v1', payload.examImported?'1':'0'); }catch(e){}
+    if(Array.isArray(payload.examIds)) try{ localStorage.setItem('cijing_exam_ids_v1', JSON.stringify(payload.examIds)); }catch(e){}
+    rebuildAllWords();
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  }finally{ suppressAutoSync = false; }
+  // 重建 UI
+  refreshAfterSync();
+}
+function refreshAfterSync(){
+  const active = $('.view.active');
+  const v = active ? active.id.replace('view-','') : 'today';
+  renderToday();
+  if(v==='dashboard') renderDashboard();
+  if(v==='library') renderLibrary();
+  if(v==='review') renderReview();
+  if(v==='triage') renderTriage();
+}
+
+/* 自动同步：save() 触发，防抖 1.5s 上传 */
+let autoSyncTimer=null;
+function scheduleAutoSync(){
+  if(suppressAutoSync) return;
+  if(cfgGet(SYNC.autoKey)!=='1') return;
+  if(!cfgGet(SYNC.tokenKey)||!cfgGet(SYNC.codeKey)) return;
+  clearTimeout(autoSyncTimer);
+  autoSyncTimer = setTimeout(()=>{ syncUpload(true); }, 1500);
+}
+
+function setSyncBusy(busy, silent){
+  const btn=$('#syncBtn');
+  if(btn) btn.classList.toggle('busy', !!busy);
+  $$('.sync-actions .btn, .sync-connect-btn').forEach(b=>{ if(busy) b.disabled=true; });
+  if(!busy) renderSyncPanelEnable();
+}
+function renderSyncPanelEnable(){ $$('.sync-actions .btn, .sync-connect-btn').forEach(b=>b.disabled=false); }
+
+function updateSyncBadge(){
+  const btn=$('#syncBtn');
+  if(!btn) return;
+  const on = !!(cfgGet(SYNC.tokenKey)&&cfgGet(SYNC.codeKey));
+  btn.classList.toggle('connected', on);
+  const dot=$('#syncDot');
+  if(dot) dot.style.background = on ? 'var(--primary)' : 'var(--text-3)';
+}
+
+/* 同步面板 */
+function openSyncPanel(){
+  openSheet('云同步 · 跨设备');
+  setSheetProgress('');
+  renderSyncPanel();
+}
+function renderSyncPanel(){
+  const token=cfgGet(SYNC.tokenKey), code=cfgGet(SYNC.codeKey);
+  const meta=(function(){ try{ return JSON.parse(cfgGet(SYNC.metaKey)||'null'); }catch(e){ return null; } })();
+  const auto=cfgGet(SYNC.autoKey)==='1';
+  const connected=!!(token&&code);
+  let metaLine='尚未同步过';
+  if(meta && meta.at){
+    metaLine='上次同步：'+new Date(meta.at).toLocaleString('zh-CN')+(meta.code?' · '+esc(meta.code):'');
+  }
+  $('#sheetBody').innerHTML = `
+    <div class="sync-banner ${connected?'on':''}">
+      <span class="sb-ico">${connected?'☁️':'☁'}</span>
+      <div class="sb-info">
+        <div class="sb-title">${connected?'已连接同步空间':'未连接 · 设备本地数据'}</div>
+        <div class="sb-sub">${connected?('同步码 '+esc(code)):'填写下方信息以连接其他设备'}</div>
+      </div>
+    </div>
+
+    <div class="sync-block">
+      <label class="sb-label" for="syncCodeInput">同步码 <button class="sync-gen" id="syncGen" type="button">🎲 随机生成</button></label>
+      <input class="sync-input" id="syncCodeInput" value="${esc(code)}" placeholder="例如：wordlab-2027" autocomplete="off" spellcheck="false">
+      <div class="sync-hint">4–32 位字母 / 数字 / - / _。<b>不同设备填相同的码</b>即可连到同一份进度。</div>
+    </div>
+
+    <div class="sync-block">
+      <label class="sb-label" for="syncRepoInput">同步仓库 <b>owner/repo</b></label>
+      <input class="sync-input" id="syncRepoInput" value="${esc(syncRepo())}" placeholder="用户名/仓库名" autocomplete="off" spellcheck="false">
+      <div class="sync-hint">进度文件会存到该仓库的 <b>_sync/同步码.json</b>。想完全私密，可新建一个<b>私有仓库</b>并填这里。</div>
+    </div>
+
+    <div class="sync-block">
+      <label class="sb-label" for="syncTokenInput">GitHub Token <b>仅存本机</b></label>
+      <input class="sync-input" id="syncTokenInput" type="password" value="${esc(token)}" placeholder="ghp_xxxxxxxxxxxx" autocomplete="off" spellcheck="false">
+      <div class="sync-hint">需勾选 <b>repo</b> 权限（能对上面的仓库写入）。<a href="https://github.com/settings/tokens/new?scopes=repo&description=Cijing%20WordLab%20Sync" target="_blank" rel="noopener">点此创建 Token →</a><br>Token 只保存在你的设备，不上传、不共享。</div>
+    </div>
+
+    <div class="sync-actions">
+      <button class="btn btn-primary sync-connect-btn" id="syncConnectBtn">${connected?'🔄 保存并重连':'🔗 连接同步空间'}</button>
+      <button class="btn btn-ghost" id="syncUploadBtn">↑ 上传到云端</button>
+      <button class="btn btn-ghost" id="syncDownloadBtn">↓ 下载并覆盖本机</button>
+      <button class="btn ${auto?'btn-primary':'btn-ghost'}" id="syncAutoBtn">自动同步：${auto?'开':'关'}</button>
+    </div>
+
+    <div class="sync-status-line">${metaLine}</div>
+
+    <div class="sync-note">
+      <span class="ns-title">工作原理</span>
+      进度会以 JSON 文件形式保存在你 GitHub 仓库的 <b>_sync/同步码.json</b>。手机 / 电脑 / 平板只要填<b>同一个仓库 + 同一个同步码 + 同一个 Token</b>，就能读写同一份学习进度。开启「自动同步」后学习变更会自动上传；换设备时点「下载并覆盖本机」即可接续。<b>提示：</b>公开仓库下该文件可被看到，介意隐私请用私有仓库。
+    </div>
+    ${connected?'<button class="btn btn-danger btn-block" id="syncDisconnectBtn" style="margin-top:14px">断开同步（清除本机配置）</button>':''}
+  `;
+
+  $('#syncGen').onclick = ()=>{
+    const s='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out='wordlab-'; for(let i=0;i<5;i++) out+=s[Math.floor(Math.random()*s.length)];
+    $('#syncCodeInput').value=out;
+  };
+  $('#syncConnectBtn').onclick = ()=>{
+    const c=$('#syncCodeInput').value.trim(), t=$('#syncTokenInput').value.trim(), r=$('#syncRepoInput').value.trim();
+    if(!syncCodeValid(c)){ toast('同步码需为 4–32 位字母/数字/-/_'); return; }
+    if(!t){ toast('请先填写 GitHub Token'); return; }
+    if(!/^[^/\s]+\/[^/\s]+$/.test(r)){ toast('仓库格式应为 用户名/仓库名'); return; }
+    cfgSet(SYNC.codeKey,c); cfgSet(SYNC.tokenKey,t); cfgSet(SYNC.repoKey,r);
+    connectSync();
+  };
+  $('#syncUploadBtn').onclick = ()=>{ // 先用输入框最新值
+    const c=$('#syncCodeInput').value.trim(), t=$('#syncTokenInput').value.trim(), r=$('#syncRepoInput').value.trim();
+    if(syncCodeValid(c)) cfgSet(SYNC.codeKey,c);
+    if(t) cfgSet(SYNC.tokenKey,t);
+    if(/^[^/\s]+\/[^/\s]+$/.test(r)) cfgSet(SYNC.repoKey,r);
+    syncUpload();
+  };
+  $('#syncDownloadBtn').onclick = ()=>{
+    const c=$('#syncCodeInput').value.trim(), t=$('#syncTokenInput').value.trim(), r=$('#syncRepoInput').value.trim();
+    if(syncCodeValid(c)) cfgSet(SYNC.codeKey,c);
+    if(t) cfgSet(SYNC.tokenKey,t);
+    if(/^[^/\s]+\/[^/\s]+$/.test(r)) cfgSet(SYNC.repoKey,r);
+    if(confirm('下载会用云端进度覆盖本机当前数据，确定继续？')) syncDownload();
+  };
+  $('#syncAutoBtn').onclick = ()=>{
+    const on = cfgGet(SYNC.autoKey)==='1';
+    cfgSet(SYNC.autoKey, on?'0':'1');
+    toast(on?'已关闭自动同步':'已开启自动同步');
+    renderSyncPanel(); updateSyncBadge();
+  };
+  const disc=$('#syncDisconnectBtn');
+  if(disc) disc.onclick = ()=>{
+    if(!confirm('断开后本机将清除同步码、Token 与仓库配置，确定吗？云端数据不会被删除。')) return;
+    [SYNC.tokenKey,SYNC.codeKey,SYNC.repoKey,SYNC.gistKey,SYNC.metaKey,SYNC.autoKey].forEach(cfgDel);
+    toast('已断开同步');
+    updateSyncBadge(); renderSyncPanel();
+  };
+  renderSyncPanelEnable();
+}
+
+/* 连接：验证 Token 与仓库，读取云端；无数据则上传本机建立同步 */
+async function connectSync(){
+  const token=cfgGet(SYNC.tokenKey), code=cfgGet(SYNC.codeKey), repo=syncRepo();
+  setSyncBusy(true);
+  try{
+    const user = await ghFetch('/user', token);
+    // 验证仓库可访问
+    await ghFetch('/repos/'+repo, token);
+    const remote = await fetchRemoteFile(token, repo, syncPath(code));
+    if(remote && remote.content){
+      const payload = JSON.parse(remote.content);
+      if(payload && payload.state) applyRemoteState(payload);
+      cfgSet(SYNC.metaKey, JSON.stringify({at:payload.updatedAt||Date.now(), code:code, repo:repo}));
+      toast('✓ 已连接 '+(user.login?'@'+user.login:'')+' · 已同步云端进度');
+    }else{
+      await syncUpload(true);
+      toast('✓ 已建立同步空间并上传本机进度');
+    }
+    updateSyncBadge();
+    renderSyncPanel();
+  }catch(e){
+    toast('连接失败：'+e.message);
+    console.warn('connectSync',e);
+  }finally{ setSyncBusy(false); }
+}
 
 function ws(id){ return state.words[id]; }
 function getWord(id){ return WORDS.find(w=>w.id===id); }
@@ -944,6 +1282,7 @@ function submitExam(){
 function bindEvents(){
   $$('.tab').forEach(t=>t.onclick=()=>switchView(t.dataset.view));
   $$('[data-goto]').forEach(b=>b.onclick=()=>switchView(b.dataset.goto));
+  $('#syncBtn').onclick=openSyncPanel;
   $('#quickExam').onclick=startExam;
   $('#examBtn').onclick=startExam;
   $('#importBtn').onclick=openImportPanel;
@@ -962,7 +1301,7 @@ function bindEvents(){
   });
 }
 
-function init(){ bindEvents(); switchView('today'); }
+function init(){ bindEvents(); updateSyncBadge(); switchView('today'); }
 
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
 else init();

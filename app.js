@@ -544,6 +544,46 @@ function renderToday(){
       <div class="flow-body"><b>${f.b}</b><span>${f.s}</span></div>
       <span class="flow-dur">${f.d}</span>
     </div>`).join('');
+
+  renderContinuation();
+}
+
+/* ============================================================
+   读后续写好句卡（来源：englishliuzi.top/#/doc/10 焚诀精选33句）
+   - 按日期确定性选句，每天一句；点 ↻ 可换一句
+   - 支持朗读英文原句
+   ============================================================ */
+const CONT = window.CONTINUATION_SENTENCES || [];
+let contIdx = -1;
+function pickDailySentence(){
+  if(!CONT.length) return 0;
+  // 以日期为种子，保证同一天所有设备显示同一句
+  const d = todayKey();
+  let seed = 0;
+  for(let i=0;i<d.length;i++) seed = (seed*31 + d.charCodeAt(i)) >>> 0;
+  return seed % CONT.length;
+}
+function renderContinuation(startIdx){
+  if(!CONT.length){
+    $('#contEn').textContent = '好句数据未加载';
+    return;
+  }
+  if(contIdx<0) contIdx = pickDailySentence();
+  if(typeof startIdx==='number') contIdx = ((startIdx % CONT.length) + CONT.length) % CONT.length;
+  const s = CONT[contIdx];
+  $('#contNo').textContent = String(s.no).padStart(2,'0')+' / '+CONT.length;
+  $('#contEn').textContent = s.en;
+  $('#contZh').textContent = s.zh;
+  $('#contPattern').textContent = s.pattern||'';
+  $('#contSrc').textContent = s.source||'读后续写焚诀精选';
+}
+function nextContinuation(){
+  if(!CONT.length) return;
+  renderContinuation(contIdx+1);
+}
+function speakContinuation(btn){
+  if(!CONT.length || contIdx<0) return;
+  speak(CONT[contIdx].en, btn);
 }
 
 /* ============================================================
@@ -1283,6 +1323,8 @@ function bindEvents(){
   $$('.tab').forEach(t=>t.onclick=()=>switchView(t.dataset.view));
   $$('[data-goto]').forEach(b=>b.onclick=()=>switchView(b.dataset.goto));
   $('#syncBtn').onclick=openSyncPanel;
+  $('#contNext').onclick=nextContinuation;
+  $('#contSpeak').onclick=(e)=>speakContinuation(e.currentTarget);
   $('#quickExam').onclick=startExam;
   $('#examBtn').onclick=startExam;
   $('#importBtn').onclick=openImportPanel;

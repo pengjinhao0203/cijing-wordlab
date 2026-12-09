@@ -1,0 +1,54 @@
+{
+  "app": "cijing-wordlab",
+  "ver": 2,
+  "updatedAt": 1796834074782,
+  "device": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+  "stats": {
+    "words": 1,
+    "errors": 1,
+    "streak": 77
+  },
+  "state": {
+    "words": {
+      "n01": {
+        "seen": true,
+        "learned": false,
+        "streak": 9,
+        "intervalIdx": 0,
+        "due": 1796833283778,
+        "lastReview": null,
+        "errorCount": 7,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      }
+    },
+    "daily": {
+      "2026-12-09": {
+        "reviews": 0,
+        "newWords": 0,
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "errors": [
+      {
+        "wordId": "n01",
+        "type": "RT_rt-5cm2w",
+        "time": 1796834073062,
+        "resolved": false
+      }
+    ],
+    "streak": 77,
+    "lastActive": "2026-12-09",
+    "examHistory": []
+  },
+  "customWords": [],
+  "examImported": false,
+  "examIds": []
+}

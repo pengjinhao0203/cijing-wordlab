@@ -16,3 +16,5 @@
 
 ## 使用
 直接用浏览器打开 `index.html` 即可离线使用；也可部署到 GitHub Pages 等静态托管。
+
+<!-- trigger pages build -->

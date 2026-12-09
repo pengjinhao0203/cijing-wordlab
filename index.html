@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080c08">
+<title>词径 · 智能背词系统 [TERMINAL]</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 顶栏 ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">词</div>
+      <div class="brand-text">
+        <strong>词径</strong>
+        <span>按证据背词 · 高考版</span>
+      </div>
+    </div>
+    <div class="streak" id="streakBadge" title="连续学习天数">
+      <span class="fire">🔥</span>
+      <span id="streakNum">0</span><small>天</small>
+    </div>
+  </header>
+
+  <!-- ============ 主内容 ============ -->
+  <main id="main">
+
+    <!-- ---------- 今日 ---------- -->
+    <section class="view active" id="view-today">
+      <div class="greeting">
+        <div>
+          <h1 id="greetingTitle">今天也来补漏洞</h1>
+          <p id="greetingSub">检索比重复重要，坚持比突击重要。</p>
+        </div>
+        <div class="date-chip" id="todayDate"></div>
+      </div>
+
+      <div class="progress-ring-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120" class="ring">
+            <circle cx="60" cy="60" r="52" class="ring-bg"></circle>
+            <circle cx="60" cy="60" r="52" class="ring-fg" id="todayRing"></circle>
+          </svg>
+          <div class="ring-label">
+            <strong id="todayDone">0</strong>
+            <span>/ <span id="todayTotal">0</span> 词</span>
+          </div>
+        </div>
+        <div class="ring-info">
+          <h3>今日进度</h3>
+          <p id="todayHint">完成今日复习与学习任务，保持复测不断档。</p>
+          <div class="mini-stats">
+            <div><b id="dueCount">0</b><span>待复习</span></div>
+            <div><b id="newCount">0</b><span>待学新词</span></div>
+            <div><b id="masteredCount">0</b><span>已掌握</span></div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-title">每日流程 <span>30–45 分钟</span></h2>
+      <div class="flow-list" id="flowList"></div>
+
+      <h2 class="section-title">快捷入口</h2>
+      <div class="quick-grid">
+        <button class="quick-card qc-blue" data-goto="review">
+          <span class="qc-icon">🔁</span>
+          <b>SRS 复习</b><small>按间隔调度</small>
+        </button>
+        <button class="quick-card qc-green" data-goto="triage">
+          <span class="qc-icon">🎯</span>
+          <b>分诊学习</b><small>五类针对性</small>
+        </button>
+        <button class="quick-card qc-purple" data-goto="dashboard">
+          <span class="qc-icon">📊</span>
+          <b>漏洞看板</b><small>六维掌握度</small>
+        </button>
+        <button class="quick-card qc-orange" id="quickExam">
+          <span class="qc-icon">⏱️</span>
+          <b>考场模拟</b><small>限时真题</small>
+        </button>
+      </div>
+
+      <div class="quote-card">
+        <p>"想不起来"不等于"忘了"，而是提取路径暂时找不到。</p>
+        <span>—— Bjork 新废弃理论</span>
+      </div>
+    </section>
+
+    <!-- ---------- 分诊学习 ---------- -->
+    <section class="view" id="view-triage">
+      <div class="page-head">
+        <h1>五类分诊学习</h1>
+        <p>不同类型的"不认识"，需要不同类型的干预。选一个卡点开始。</p>
+      </div>
+      <div class="triage-list" id="triageList"></div>
+      <div class="notice-card">
+        <b>为什么分类？</b>
+        <p>简单地"多背几遍"只能加强已有维度，无法弥补缺失的维度。完全不认识要建首次编码，易混词要分开学牢再辨析——路径不同，效果天差地别。</p>
+      </div>
+    </section>
+
+    <!-- ---------- 词库 ---------- -->
+    <section class="view" id="view-library">
+      <div class="page-head">
+        <h1>高考 3500 词库</h1>
+        <p id="libCount">共 0 词</p>
+      </div>
+      <div class="search-row">
+        <input type="search" id="libSearch" placeholder="搜索单词、释义、音标…" autocomplete="off">
+      </div>
+      <div class="filter-chips" id="libLevelFilters">
+        <button class="chip active" data-lv="all">全部 3848</button>
+        <button class="chip" data-lv="core">🔥 核心高频</button>
+        <button class="chip" data-lv="mid">中频</button>
+        <button class="chip" data-lv="basic">基础进阶</button>
+        <button class="chip" data-lv="premium">✨ 精编五类</button>
+        <button class="chip" data-lv="custom">📌 我的导入</button>
+      </div>
+      <div class="filter-chips" id="libFilters"></div>
+      <div class="lib-toolbar">
+        <span id="libResultCount">—</span>
+        <button id="importBtn" class="import-btn">＋ 导入词表</button>
+      </div>
+      <div class="word-list" id="libList"></div>
+      <button class="load-more" id="libLoadMore" hidden>加载更多</button>
+    </section>
+
+    <!-- ---------- 复习 ---------- -->
+    <section class="view" id="view-review">
+      <div class="page-head">
+        <h1>SRS 智能复习</h1>
+        <p>检索练习：主动从记忆中提取，而非重复阅读。</p>
+      </div>
+      <div class="review-summary" id="reviewSummary"></div>
+      <div class="mode-tabs" id="modeTabs">
+        <button class="mode-tab active" data-mode="all">全部</button>
+        <button class="mode-tab" data-mode="middle">看英说中</button>
+        <button class="mode-tab" data-mode="reverse">看中说英</button>
+        <button class="mode-tab" data-mode="spell">拼写</button>
+        <button class="mode-tab" data-mode="sentence">造句</button>
+      </div>
+      <div class="review-area" id="reviewArea"></div>
+    </section>
+
+    <!-- ---------- 看板 ---------- -->
+    <section class="view" id="view-dashboard">
+      <div class="page-head">
+        <h1>掌握度看板</h1>
+        <p>把"没背好"定位成具体维度的缺失。</p>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h3>六维掌握度 <span>Nation 框架</span></h3>
+          <div class="radar-wrap"><canvas id="radarChart" width="260" height="260"></canvas></div>
+          <div class="radar-legend" id="radarLegend"></div>
+        </div>
+
+        <div class="dash-card">
+          <h3>五类卡点分布</h3>
+          <div class="bar-chart" id="categoryBars"></div>
+        </div>
+      </div>
+
+      <div class="dash-card">
+        <h3>漏洞热力图 <span>按主题 × 掌握度</span></h3>
+        <div class="heatmap" id="heatmap"></div>
+      </div>
+
+      <div class="dash-card">
+        <h3>近 7 日复习趋势</h3>
+        <div class="line-chart-wrap"><canvas id="trendChart" width="320" height="140"></canvas></div>
+      </div>
+
+      <div class="dash-card">
+        <h3>错题本 <span id="errorCount">0 条</span></h3>
+        <div class="error-list" id="errorList"></div>
+      </div>
+
+      <button class="big-exam-btn" id="examBtn">
+        <span>⏱️</span>
+        <div><b>进入考场模拟</b><small>限时 · 安静 · 语境推断训练</small></div>
+        <span class="arrow">›</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- ============ 底部导航 ============ -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab active" data-view="today"><span class="tab-ico">🏠</span><span>今日</span></button>
+    <button class="tab" data-view="triage"><span class="tab-ico">🎯</span><span>分诊</span></button>
+    <button class="tab" data-view="library"><span class="tab-ico">📚</span><span>词库</span></button>
+    <button class="tab" data-view="review"><span class="tab-ico">🔁</span><span>复习</span></button>
+    <button class="tab" data-view="dashboard"><span class="tab-ico">📊</span><span>看板</span></button>
+  </nav>
+
+  <!-- ============ 全屏学习面板 ============ -->
+  <div class="sheet-mask" id="sheetMask" hidden></div>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-head">
+      <button class="sheet-close" id="sheetClose">×</button>
+      <div class="sheet-title" id="sheetTitle">学习</div>
+      <div class="sheet-progress" id="sheetProgress"></div>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+
+  <!-- ============ 提示气泡 ============ -->
+  <div class="toast" id="toast" hidden></div>
+
+</div>
+
+<script src="data.js"></script>
+<script src="words3500.js"></script>
+<script src="examvocab.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -217,6 +217,43 @@ input::selection,textarea::selection{background:var(--primary);color:#000}
 .quote-card p{font-size:12.5px;font-weight:600;line-height:1.6;color:var(--text)}
 .quote-card p::before{content:'"';color:var(--primary)}
 .quote-card span{font-size:10px;color:var(--text-3);display:block;margin-top:6px}
+/* 读后续写好句卡片 */
+.cont-card{padding:15px 16px;position:relative;overflow:hidden}
+.cont-card::after{
+  content:'';position:absolute;right:-16px;bottom:-20px;width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,230,192,.06),transparent 70%);pointer-events:none
+}
+.cont-card p::before{content:none} /* 取消通用名言引号 */
+.cont-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cont-tag{
+  font-size:11px;font-weight:800;color:var(--primary);letter-spacing:.5px;
+  text-shadow:0 0 8px rgba(0,230,192,.4)
+}
+.cont-no{font-size:10px;color:var(--text-3);font-weight:700}
+.cont-card .cont-en{
+  font-size:13px;font-weight:600;line-height:1.7;color:var(--text);
+  margin:0 0 7px;padding-left:14px;position:relative;word-break:break-word
+}
+.cont-card .cont-en::before{
+  content:'"';position:absolute;left:0;top:0;color:var(--primary);font-size:18px;line-height:1
+}
+.cont-zh{font-size:11.5px;line-height:1.65;color:var(--text-2);margin:0 0 9px;padding-left:14px}
+.cont-pattern{
+  font-size:10.5px;line-height:1.65;color:var(--text-3);
+  background:rgba(0,230,192,.04);border:1px solid var(--line);border-radius:5px;
+  padding:8px 10px;margin-bottom:10px
+}
+.cont-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.cont-src{font-size:9.5px;color:var(--text-3);line-height:1.5;flex:1}
+.cont-src::before{content:'出处 · ';color:var(--primary-dim)}
+.cont-ops{display:flex;gap:6px;flex:none}
+.cont-op{
+  width:28px;height:28px;border-radius:5px;background:var(--bg-2);
+  border:1px solid var(--line-2);display:grid;place-items:center;font-size:13px;
+  transition:all .15s
+}
+.cont-op:hover{border-color:var(--primary);box-shadow:var(--glow-sm)}
+.cont-op.playing{border-color:var(--primary);box-shadow:var(--glow)}
 
 /* ---------- 分诊卡 ---------- */
 .triage-list{display:flex;flex-direction:column;gap:10px}

@@ -94,6 +94,23 @@ input::selection,textarea::selection{background:var(--primary);color:#000}
 }
 .streak .fire{font-size:14px}
 .streak small{font-size:10px;font-weight:500;color:var(--text-3)}
+/* 顶栏右侧动作区 + 云同步按钮 */
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.sync-btn{
+  position:relative;width:34px;height:34px;border-radius:6px;
+  background:var(--card-2);border:1px solid var(--line-2);
+  display:grid;place-items:center;transition:all .15s
+}
+.sync-btn .sync-ico{font-size:17px;filter:grayscale(.4);opacity:.75}
+.sync-btn.connected{border-color:var(--primary-dim);box-shadow:inset 0 0 10px rgba(0,230,192,.12)}
+.sync-btn.connected .sync-ico{filter:none;opacity:1;color:var(--primary)}
+.sync-dot{
+  position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;
+  background:var(--text-3);border:1px solid var(--bg)
+}
+.sync-btn.connected .sync-dot{background:var(--primary);box-shadow:0 0 6px var(--primary)}
+.sync-btn.busy .sync-ico{animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- 视图容器 ---------- */
 .view{display:none;padding:16px 14px 28px;animation:fadeIn .25s ease}
@@ -550,6 +567,65 @@ input::selection,textarea::selection{background:var(--primary);color:#000}
   width:19px;height:19px;border-radius:3px;background:var(--bg-2);border:1px solid var(--line);
   display:grid;place-items:center;font-size:10px;font-weight:700;flex:none
 }
+
+/* ---------- 云同步面板 ---------- */
+/* 状态横幅 */
+.sync-banner{
+  display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--bg-2),#0a1715);
+  border:1px solid var(--line-2);margin-bottom:16px;position:relative;overflow:hidden
+}
+.sync-banner::after{
+  content:'';position:absolute;right:-20px;top:-20px;width:80px;height:80px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,230,192,.08),transparent 70%)
+}
+.sync-banner .sb-ico{font-size:26px;line-height:1;flex:none;filter:grayscale(.5);opacity:.7}
+.sync-banner.on .sb-ico{filter:none;opacity:1;color:var(--primary)}
+.sync-banner .sb-info{flex:1;min-width:0}
+.sync-banner .sb-title{font-size:13.5px;font-weight:800;color:var(--text)}
+.sync-banner.on .sb-title{color:var(--primary)}
+.sync-banner .sb-sub{font-size:10.5px;color:var(--text-3);margin-top:2px;word-break:break-all}
+/* 表单块 */
+.sync-block{margin-bottom:15px}
+.sync-block .sb-label{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11.5px;font-weight:700;color:var(--text-2);margin-bottom:6px;letter-spacing:.5px
+}
+.sync-block .sb-label b{color:var(--primary)}
+.sync-input{
+  width:100%;padding:10px 12px;border-radius:6px;border:1px solid var(--line-2);
+  background:var(--bg-2);color:var(--text);font-size:13px;outline:none;
+  letter-spacing:.5px;transition:all .15s
+}
+.sync-input:focus{border-color:var(--primary);box-shadow:var(--glow)}
+.sync-input::placeholder{color:var(--text-3)}
+.sync-hint{font-size:10.5px;line-height:1.7;color:var(--text-3);margin-top:6px}
+.sync-hint a{color:var(--primary);text-decoration:underline;text-underline-offset:2px}
+.sync-hint b{color:var(--text-2)}
+/* 生成随机码按钮 */
+.sync-gen{
+  font-size:10px;padding:3px 8px;border:1px solid var(--primary-dim);border-radius:4px;
+  color:var(--primary);background:rgba(0,230,192,.05)
+}
+/* 操作按钮组 */
+.sync-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}
+.sync-actions .btn{width:100%}
+.sync-status-line{
+  font-size:11px;color:var(--text-3);text-align:center;margin-top:12px;
+  padding-top:12px;border-top:1px dashed var(--line-2);line-height:1.7
+}
+.sync-status-line .ok{color:var(--primary)}
+.sync-status-line .warn{color:var(--orange)}
+/* 说明卡片 */
+.sync-note{
+  background:var(--bg-2);border:1px solid var(--line);border-left:2px solid var(--primary-dim);
+  border-radius:5px;padding:11px 12px;margin-top:14px;font-size:10.5px;color:var(--text-2);line-height:1.75
+}
+.sync-note b{color:var(--primary)}
+.sync-note .ns-title{color:var(--text);font-weight:800;margin-bottom:4px;display:block}
+/* 危险按钮 */
+.btn-danger{background:rgba(255,77,77,.08);border:1px solid rgba(255,77,77,.4);color:var(--red)}
+.btn-danger:hover{background:rgba(255,77,77,.15)}
 
 /* ---------- hidden 属性优先级（防止 display 规则覆盖） ---------- */
 [hidden]{display:none !important}

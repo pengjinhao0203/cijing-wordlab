@@ -1,0 +1,29 @@
+{
+  "app": "cijing-wordlab",
+  "ver": 2,
+  "updatedAt": 1796834591226,
+  "device": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_3_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.86 Mo",
+  "stats": {
+    "words": 0,
+    "errors": 0,
+    "streak": 1
+  },
+  "state": {
+    "words": {},
+    "daily": {
+      "2026-12-09": {
+        "reviews": 0,
+        "newWords": 0,
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "errors": [],
+    "streak": 1,
+    "lastActive": "2026-12-09",
+    "examHistory": []
+  },
+  "customWords": [],
+  "examImported": false,
+  "examIds": []
+}

@@ -133,6 +133,25 @@ function cfgSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 function cfgDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 function syncCodeValid(c){ return /^[A-Za-z0-9_-]{4,32}$/.test(c||''); }
 
+/* ============================================================
+   备考站实时同步（EricLearning · 试卷生词统计）
+   - 数据源：备考计划共享站的 /api/data 接口，CORS 已开放
+   - 同步码 polu2027 + 提取码 SS3NSSSKOY
+   - 拉取最新生词 → 增量合并到词库/错题本/复习队列
+   - 保留本地已学进度，只更新词本身信息；网络失败时降级到内嵌快照
+   ============================================================ */
+const PREP = {
+  endpoint : 'https://a0f354ec85ab554c0.app.workbuddy.host/api/data/polu2027?sharecode=SS3NSSSKOY',
+  metaKey  : 'cijing_prep_meta_v1',   // {updatedAt, syncedAt, count}
+  autoKey  : 'cijing_prep_auto_v1',   // '1' = 启动时自动同步
+  AUTO_MS  : 6*60*60*1000             // 自动同步最小间隔 6 小时
+};
+function prepMeta(){
+  try{ return JSON.parse(localStorage.getItem(PREP.metaKey)||'null') || {updatedAt:0,syncedAt:0,count:0}; }
+  catch(e){ return {updatedAt:0,syncedAt:0,count:0}; }
+}
+function setPrepMeta(m){ try{ localStorage.setItem(PREP.metaKey, JSON.stringify(m)); }catch(e){} }
+
 /* 判断词状态是否"有效"（有学习痕迹），只同步这些词以免载荷超 1MB */
 function isActiveWordState(s){
   if(!s) return false;
@@ -150,13 +169,16 @@ function buildSyncPayload(){
   Object.keys(state.words).forEach(id=>{ if(isActiveWordState(state.words[id])) slimWords[id]=state.words[id]; });
   const slimState = Object.assign({}, state, { words: slimWords });
   return {
-    app:'cijing-wordlab', ver:2, updatedAt:Date.now(),
+    app:'cijing-wordlab', ver:3, updatedAt:Date.now(),
     device:navigator.userAgent.slice(0,120),
     stats:{ words:Object.keys(slimWords).length, errors:state.errors.length, streak:state.streak },
     state: slimState,
     customWords: customWords,
     examImported: localStorage.getItem('cijing_exam_imported_v1')==='1',
-    examIds: examIds
+    examIds: examIds,
+    prepMeta: prepMeta(),
+    prepAuto: cfgGet(PREP.autoKey),
+    prepPrevIds: (function(){ try{ return JSON.parse(localStorage.getItem('cijing_prep_prev_ids_v1')||'[]'); }catch(e){ return []; } })()
   };
 }
 
@@ -279,6 +301,9 @@ function applyRemoteState(payload){
     try{ localStorage.setItem('cijing_custom_words_v1', JSON.stringify(customWords)); }catch(e){}
     if(payload.examImported!==undefined) try{ localStorage.setItem('cijing_exam_imported_v1', payload.examImported?'1':'0'); }catch(e){}
     if(Array.isArray(payload.examIds)) try{ localStorage.setItem('cijing_exam_ids_v1', JSON.stringify(payload.examIds)); }catch(e){}
+    if(payload.prepMeta) setPrepMeta(payload.prepMeta);
+    if(payload.prepAuto!==undefined) cfgSet(PREP.autoKey, payload.prepAuto);
+    if(Array.isArray(payload.prepPrevIds)) try{ localStorage.setItem('cijing_prep_prev_ids_v1', JSON.stringify(payload.prepPrevIds)); }catch(e){}
     rebuildAllWords();
     try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
   }finally{ suppressAutoSync = false; }
@@ -822,12 +847,20 @@ function openImportPanel(){
   openSheet('导入词表');
   setSheetProgress('');
   const examCount = (window.EXAM_VOCAB||[]).length;
-  const imported = localStorage.getItem('cijing_exam_imported_v1')==='1';
+  const meta = prepMeta();
+  const autoOn = cfgGet(PREP.autoKey)==='1';
+  const lastSync = meta.syncedAt ? new Date(meta.syncedAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '尚未同步';
   $('#sheetBody').innerHTML = `
-    <div class="import-source-card">
-      <div class="isc-head"><span class="isc-ico">📥</span><div><b>从备考计划导入生词</b><span>EricLearning · 试卷生词统计</span></div></div>
-      <p>一键导入备考计划里的 <b>${examCount} 个真题生词</b>（含释义、近义词、词形变化），自动写入错题本并加入复习队列。</p>
-      <button class="btn btn-primary btn-block" id="importExamBtn">${imported?'✅ 已导入 · 再次同步':'导入 '+examCount+' 个生词到错题本'}</button>
+    <div class="import-source-card prep-card">
+      <div class="isc-head"><span class="isc-ico">🔄</span><div><b>同步备考站生词</b><span>EricLearning · 试卷生词统计 · 实时</span></div></div>
+      <p>直接从备考计划拉取最新生词，增量同步到词库、错题本与复习队列。已学词的进度会保留，只更新词本身信息。</p>
+      <div class="prep-status">
+        <div><span>上次同步</span><b>${lastSync}</b></div>
+        <div><span>生词数量</span><b>${meta.count||examCount} 个</b></div>
+        <div><span>数据来源</span><b class="${meta.live?'ok':''}">${meta.live?'实时接口':(meta.count?'离线快照':'未同步')}</b></div>
+      </div>
+      <label class="prep-auto"><input type="checkbox" id="prepAutoChk" ${autoOn?'checked':''}><span>启动应用时自动同步（间隔 ≥ 6 小时）</span></label>
+      <button class="btn btn-primary btn-block" id="importExamBtn">↻ 同步更新备考站生词</button>
     </div>
     <div class="import-divider"><span>或手动粘贴词表</span></div>
     <div class="import-tip">
@@ -845,88 +878,159 @@ function openImportPanel(){
     <div id="importResult"></div>`;
   $('#importCancel').onclick = closeSheet;
   $('#importConfirm').onclick = doImport;
-  $('#importExamBtn').onclick = importExamVocab;
+  $('#importExamBtn').onclick = ()=>syncPrepVocab(false);
+  $('#prepAutoChk').onchange = (e)=>{
+    cfgSet(PREP.autoKey, e.target.checked?'1':'0');
+    toast(e.target.checked?'已开启启动自动同步':'已关闭启动自动同步');
+  };
 }
 
-/* ---------------- 从备考计划导入生词到错题本 ---------------- */
-function importExamVocab(){
-  const list = window.EXAM_VOCAB || [];
-  if(!list.length){ toast('未找到备考计划生词数据'); return; }
+/* ---------------- 从备考站实时拉取生词 ---------------- */
+/* 拉取备考站数据；成功返回 {list, updatedAt, live:true}，失败返回内嵌快照并标记 live:false */
+async function fetchPrepData(){
+  try{
+    const ctl = new AbortController();
+    const timer = setTimeout(()=>ctl.abort(), 12000);
+    let res;
+    try{
+      res = await fetch(PREP.endpoint, {signal:ctl.signal, cache:'no-store'});
+    }finally{ clearTimeout(timer); }
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const j = await res.json();
+    if(!j || !j.found || !j.data || !Array.isArray(j.data.words)) throw new Error('数据结构异常');
+    // 把备考站字段映射到应用词结构
+    const list = j.data.words.map(it=>({
+      id: 'pv_'+String(it.id),
+      word: it.word,
+      phonetic: '',
+      pos: '',
+      core: it.meaning||'',
+      category: 'unfamiliar',
+      level: 'core',
+      custom: true,
+      premium: false,
+      source: '备考计划·试卷生词',
+      reason: it.reason||'',
+      date: it.date||'',
+      synonyms: Array.isArray(it.synonyms)?it.synonyms:[],
+      forms: it.forms||{}
+    })).filter(w=>w.word);
+    return { list, updatedAt: j.data.updatedAt||0, live:true };
+  }catch(e){
+    console.warn('备考站拉取失败，使用内嵌快照', e);
+    const list = (window.EXAM_VOCAB||[]).map(it=>Object.assign({},it));
+    return { list, updatedAt:0, live:false, error:e.message||'网络不可用' };
+  }
+}
+
+/* 增量合并备考站生词；返回统计。silent=true 时不弹 toast */
+async function syncPrepVocab(silent){
   const btn = $('#importExamBtn');
-  if(btn){ btn.disabled=true; btn.textContent='导入中…'; }
+  if(btn){ btn.disabled=true; btn.textContent='同步中…'; }
+  try{
+    const { list, updatedAt, live, error } = await fetchPrepData();
+    const meta = prepMeta();
+    // 增量：若云端版本未变且本地已同步过，仍执行合并（合并是幂等的），仅统计为 0
+    const byWord = new Map();
+    ALL_WORDS.forEach(w=> byWord.set(w.word.toLowerCase(), w));
 
-  // 现有词索引（按小写单词）
-  const byWord = new Map();
-  ALL_WORDS.forEach(w=> byWord.set(w.word.toLowerCase(), w));
+    let newToLib=0, addedToErrors=0, updatedInfo=0, skipped=0;
+    const now = Date.now();
+    const examIds = [];
+    const newIds = [];   // 本次新入库的词 id（用于加入复习队列）
 
-  let newToLib = 0, addedToErrors = 0, skipped = 0;
-  const now = Date.now();
-  const examIds = [];
+    list.forEach(item=>{
+      const key = item.word.toLowerCase();
+      let w = byWord.get(key);
+      if(!w){
+        // 新词 → 作为自定义词入库
+        w = {
+          id: item.id, word: item.word, phonetic: item.phonetic||'', pos:'',
+          core: item.core||'', category: item.category||'unfamiliar', level:'core',
+          custom:true, premium:false, source: item.source||'备考计划·试卷生词',
+          synonyms: item.synonyms||[], forms: item.forms||{},
+          reason: item.reason||'', date: item.date||''
+        };
+        customWords.push(w);
+        byWord.set(key, w);
+        newIds.push(w.id);
+        newToLib++;
+      }else{
+        // 已存在：更新词本身信息（不重置学习进度）
+        let changed=false;
+        const core = item.core||'';
+        if(core && core!==w.core){ w.core=core; changed=true; }
+        if(item.synonyms && item.synonyms.length && JSON.stringify(item.synonyms)!==JSON.stringify(w.synonyms||[])){ w.synonyms=item.synonyms.slice(); changed=true; }
+        if(item.forms && Object.keys(item.forms).length && JSON.stringify(item.forms)!==JSON.stringify(w.forms||{})){ w.forms=Object.assign({},w.forms||{},item.forms); changed=true; }
+        if(changed && w.custom) updatedInfo++;
+      }
+      examIds.push(w.id);
 
-  list.forEach(item=>{
-    let w = byWord.get(item.word.toLowerCase());
-    if(!w){
-      // 词库中不存在 → 作为自定义词补充（保留备考计划的释义/近义词/词形）
-      w = {
-        id: item.id,
-        word: item.word,
-        phonetic: item.phonetic||'',
-        pos: '',
-        core: item.core||'',
-        category: item.category||'unfamiliar',
-        level: 'core',
-        custom: true,
-        premium: false,
-        source: item.source||'备考计划·试卷生词',
-        synonyms: item.synonyms||[],
-        forms: item.forms||{}
-      };
-      customWords.push(w);
-      byWord.set(item.word.toLowerCase(), w);
-      newToLib++;
+      // 错题本去重
+      const exists = state.errors.find(e=>e.wordId===w.id && e.type==='试卷生词');
+      if(!exists){
+        state.errors.unshift({ wordId:w.id, time:now, type:'试卷生词', resolved:false, source:'备考计划' });
+        addedToErrors++;
+      }else skipped++;
+    });
+
+    // 持久化
+    try{ localStorage.setItem('cijing_custom_words_v1', JSON.stringify(customWords)); }catch(e){}
+    try{ localStorage.setItem('cijing_exam_imported_v1','1'); }catch(e){}
+    try{ localStorage.setItem('cijing_exam_ids_v1', JSON.stringify(examIds)); }catch(e){}
+    setPrepMeta({ updatedAt: updatedAt||meta.updatedAt, syncedAt: now, count: list.length, live });
+
+    // 先重建词库并初始化状态，再把"本次新入库的词"加入复习队列（已学词进度不动）
+    rebuildAllWords();
+    normalize(state);
+    newIds.forEach(id=>{
+      const st=ws(id);
+      if(st){ st.seen=true; st.learned=true; st.due=now; st.streak=0; st.intervalIdx=0; }
+    });
+    save();
+
+    const result = { total:list.length, newToLib, addedToErrors, updatedInfo, skipped, live, updatedAt, error };
+    renderPrepResult(result);
+    if(!silent){
+      if(live) toast(`同步完成：${list.length} 个生词，新增入库 ${newToLib} 个`);
+      else toast(`已用离线快照同步 ${list.length} 个生词（网络不可用：${error||'未知'}）`);
     }
-    examIds.push(w.id);
+    return result;
+  }finally{
+    if(btn){ btn.disabled=false; btn.textContent='↻ 同步更新备考站生词'; }
+  }
+}
 
-    // 写入错题本（去重：同一词不重复加）
-    const exists = state.errors.some(e=>e.wordId===w.id && e.type==='试卷生词');
-    if(!exists){
-      state.errors.unshift({
-        wordId: w.id,
-        time: now,
-        type: '试卷生词',
-        resolved: false,
-        source: '备考计划'
-      });
-      addedToErrors++;
-    } else skipped++;
-  });
-
-  // 持久化
-  try{ localStorage.setItem('cijing_custom_words_v1', JSON.stringify(customWords)); }catch(e){}
-  try{ localStorage.setItem('cijing_exam_imported_v1','1'); }catch(e){}
-  try{ localStorage.setItem('cijing_exam_ids_v1', JSON.stringify(examIds)); }catch(e){}
-  // 先重建词库并初始化状态，再标记进入复习队列（否则新词尚无 state）
-  rebuildAllWords();
-  normalize(state);
-  examIds.forEach(id=>{
-    const st = ws(id);
-    if(st){ st.seen=true; st.learned=true; st.due=now; st.streak=0; st.intervalIdx=0; }
-  });
-  save();
-
-  // 结果反馈
-  $('#importResult').innerHTML = `<div class="result-banner ok" style="margin-top:14px">
-      ✅ 导入完成：新增 ${newToLib} 个词入库，${addedToErrors} 个生词写入错题本${skipped?'，'+skipped+' 个已存在跳过':''}
+/* 渲染同步结果到导入面板 */
+function renderPrepResult(r){
+  const box = $('#importResult');
+  if(!box) return;
+  const src = r.live
+    ? '<span style="color:var(--primary)">● 实时</span>'
+    : '<span style="color:#ffb84d">● 离线快照</span>';
+  box.innerHTML = `<div class="result-banner ok" style="margin-top:14px">
+      ✅ 同步完成：备考站共 <b>${r.total}</b> 个生词（${src}）<br>
+      新增入库 ${r.newToLib} 个 · 写入错题本 ${r.addedToErrors} 个${r.updatedInfo?(' · 更新释义 '+r.updatedInfo+' 个'):''}${r.skipped?(' · 已存在跳过 '+r.skipped+' 个'):''}
     </div>
     <div class="step-nav" style="margin-top:12px">
       <button class="btn btn-ghost" id="examGoErrors">看错题本</button>
       <button class="btn btn-primary" id="examGoReview">开始复习</button>
     </div>`;
-  if(btn){ btn.disabled=false; btn.textContent='✅ 已导入 · 再次同步'; }
   $('#examGoErrors').onclick = ()=>{ closeSheet(); switchView('dashboard'); };
   $('#examGoReview').onclick = ()=>{ closeSheet(); switchView('review'); };
-  toast(`已导入 ${addedToErrors} 个生词到错题本`);
 }
+
+/* 启动时自动同步（开关开启且距上次超过间隔） */
+async function autoSyncPrepOnBoot(){
+  if(cfgGet(PREP.autoKey)!=='1') return;
+  const meta = prepMeta();
+  if(meta.syncedAt && (Date.now()-meta.syncedAt) < PREP.AUTO_MS) return;
+  const r = await syncPrepVocab(true);
+  if(r && r.addedToErrors>0) toast(`备考站新增 ${r.addedToErrors} 个生词已同步到错题本`);
+}
+
+/* 兼容旧入口 */
+function importExamVocab(){ syncPrepVocab(false); }
 function doImport(){
   const text = ($('#importText').value||'').trim();
   if(!text){ toast('请先粘贴词表内容'); return; }
@@ -1343,7 +1447,7 @@ function bindEvents(){
   });
 }
 
-function init(){ bindEvents(); updateSyncBadge(); switchView('today'); }
+function init(){ bindEvents(); updateSyncBadge(); switchView('today'); autoSyncPrepOnBoot(); }
 
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
 else init();

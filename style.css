@@ -339,6 +339,15 @@ input::selection,textarea::selection{background:var(--primary);color:#000}
 .import-source-card .isc-head span{display:block;font-size:10px;color:var(--text-3);margin-top:1px}
 .import-source-card p{font-size:11.5px;color:var(--text-2);line-height:1.65;margin:0 0 11px}
 .import-source-card p b{color:var(--primary)}
+/* 备考站同步状态 */
+.prep-card{border-color:var(--primary)}
+.prep-status{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 11px}
+.prep-status>div{background:rgba(0,230,192,.03);border:1px solid var(--line);border-radius:6px;padding:7px 8px;min-width:0}
+.prep-status span{display:block;font-size:9px;color:var(--text-3);margin-bottom:3px;white-space:nowrap}
+.prep-status b{display:block;font-size:11px;color:var(--text);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prep-status b.ok{color:var(--primary)}
+.prep-auto{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--text-2);margin:0 0 11px;cursor:pointer;line-height:1.4}
+.prep-auto input{accent-color:var(--primary);width:14px;height:14px;flex-shrink:0;cursor:pointer}
 .import-divider{display:flex;align-items:center;gap:10px;margin:6px 0 13px;color:var(--text-3);font-size:10px}
 .import-divider::before,.import-divider::after{content:'';flex:1;height:1px;background:var(--line)}
 

@@ -846,19 +846,23 @@ input::selection,textarea::selection{background:var(--primary);color:#000}
    小号彩色徽章，置于单词右下侧
    ============================================================ */
 .src-tags{
-  display:inline-flex;align-items:flex-end;gap:3px;margin-left:2px;
-  vertical-align:baseline;flex-shrink:0;pointer-events:none;white-space:nowrap;
-  align-self:flex-end;position:relative;top:5px;
+  display:inline-flex;align-items:center;gap:4px;margin-left:5px;
+  flex-shrink:0;pointer-events:none;white-space:nowrap;
+  align-self:center;               /* 与单词、喇叭图标垂直居中对齐，不再下沉 */
 }
 .src-tag{
+  display:inline-flex;align-items:center;justify-content:center;
   font-style:normal;font-size:9px;line-height:1;font-weight:700;letter-spacing:.3px;
-  padding:2px 4px;border-radius:3px;border:1px solid currentColor;
-  opacity:.92;font-family:var(--mono);white-space:nowrap;
+  height:15px;padding:0 5px;box-sizing:border-box;            /* 固定高度：字数不同也等高 */
+  border-radius:3px;border:1px solid currentColor;
+  opacity:.94;font-family:var(--mono);white-space:nowrap;
 }
 .st-gk{color:#00e6c0;background:rgba(0,230,192,.08)}          /* 高考：荧光绿 */
 .st-cet{color:#00d0ff;background:rgba(0,211,255,.08)}        /* 四六级：青蓝 */
 .st-ielts{color:#b06cff;background:rgba(176,108,255,.1)}     /* 雅思：紫 */
-/* 词库列表里标签缩小一号，避免挤占释义 */
-.wi-word-row .src-tags .src-tag{font-size:8.5px;padding:1.5px 3px}
-/* 详情卡/答后卡里标签稍大更清晰 */
-.swc-word-row .src-tags .src-tag,.ad-head .src-tags .src-tag{font-size:10px;padding:2.5px 5px}
+/* 词库列表：等高 15px，字清晰且不挤占释义 */
+.wi-word-row .src-tags .src-tag{font-size:9px;height:15px;padding:0 5px}
+/* 详情卡/答后卡：等高 18px，更清晰 */
+.swc-word-row .src-tags .src-tag,.ad-head .src-tags .src-tag{font-size:10px;height:18px;padding:0 6px}
+/* 复习正面卡：等高 18px */
+.rc-word-row .src-tags .src-tag{font-size:10px;height:18px;padding:0 6px}

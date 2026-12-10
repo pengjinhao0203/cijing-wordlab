@@ -1,11 +1,11 @@
 {
   "app": "cijing-wordlab",
   "ver": 3,
-  "updatedAt": 1796912287223,
+  "updatedAt": 1796912313423,
   "device": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
   "stats": {
-    "words": 214,
-    "errors": 190,
+    "words": 253,
+    "errors": 253,
     "streak": 2
   },
   "state": {
@@ -3647,6 +3647,669 @@
           "useR": 0,
           "useP": 0
         }
+      },
+      "pv_1796566486461": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796566597117": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796566744664": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796566783823": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796566823316": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796566866262": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796566898581": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796567155031": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796567202815": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796567279055": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796567360950": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796652572096": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796652688527": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796652873092": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796652961575": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796652980206": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796653005384": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796653023962": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796653097436": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796656656062": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796656671215": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796656800190": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796656876728": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796824919900": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796825238771": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796909716705": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796909733525": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796909871874": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796910360162": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796910409519": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796910443942": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796910503620": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796910549762": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796910799653": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796910866587": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796910963628": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796911012671": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796911047834": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "pv_1796911192506": {
+        "seen": true,
+        "learned": true,
+        "streak": 0,
+        "intervalIdx": 0,
+        "due": 1796912311870,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 0,
+          "formP": 0,
+          "meaningR": 0,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
       }
     },
     "daily": {
@@ -3664,6 +4327,447 @@
       }
     },
     "errors": [
+      {
+        "wordId": "pv_1796911192506",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g1206",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g2949",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796911047834",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796911012671",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796910963628",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g1465",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796910866587",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g0969",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796910799653",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g0959",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g2380",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g3366",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796910549762",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796910503620",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g1238",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796910443942",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796910409519",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796910360162",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g1778",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g1240",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g1891",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796909871874",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g2522",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796909733525",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796909716705",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796825238771",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796824919900",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g2547",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796656876728",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g2433",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796656800190",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g2308",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g2966",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g3397",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796656671215",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796656656062",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796653097436",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g0965",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796653023962",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796653005384",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796652980206",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796652961575",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g2773",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796652873092",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796652688527",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796652572096",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796567360950",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796567279055",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796567202815",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796567155031",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g3420",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796566898581",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796566866262",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796566823316",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796566783823",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796566744664",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g1217",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g1603",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g0241",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796566597117",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "g0058",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
+      {
+        "wordId": "pv_1796566486461",
+        "time": 1796912311870,
+        "type": "试卷生词",
+        "resolved": false,
+        "source": "备考计划"
+      },
       {
         "wordId": "ev190",
         "time": 1796834643094,
@@ -5013,8 +6117,7 @@
       "source": "备考计划·试卷生词",
       "synonyms": [
         "closeness",
-        "nearness",
-        "propinquity"
+        "nearness"
       ],
       "forms": {
         "adj.": "proximate"
@@ -5032,12 +6135,16 @@
       "premium": false,
       "source": "备考计划·试卷生词",
       "synonyms": [
-        "recurring",
-        "frequent"
+        "redo",
+        "reiterate",
+        "reprise",
+        "rework",
+        "reoccur"
       ],
       "forms": {
         "v.": "repeat",
-        "adv.": "repeatedly"
+        "adv.": "repeatedly",
+        "n.": "repetition"
       }
     },
     {
@@ -5053,8 +6160,9 @@
       "source": "备考计划·试卷生词",
       "synonyms": [
         "annoyance",
+        "nuisance",
         "trouble",
-        "nuisance"
+        "discommodate"
       ],
       "forms": {
         "adj.": "inconvenient",
@@ -5074,11 +6182,13 @@
       "source": "备考计划·试卷生词",
       "synonyms": [
         "small",
+        "slight",
         "lesser",
         "secondary"
       ],
       "forms": {
-        "n.": "minority"
+        "n.": "minority",
+        "adv.": "minimally"
       }
     },
     {
@@ -5093,8 +6203,9 @@
       "premium": false,
       "source": "备考计划·试卷生词",
       "synonyms": [
-        "recipe",
-        "pattern"
+        "chemical formula",
+        "mathematical formula",
+        "baby formula"
       ],
       "forms": {
         "v.": "formulate"
@@ -5621,16 +6732,19 @@
       "word": "integrate",
       "phonetic": "",
       "pos": "",
-      "core": "整合；使结合",
+      "core": "v.融合",
       "category": "unfamiliar",
       "level": "core",
       "custom": true,
       "premium": false,
       "source": "备考计划·试卷生词",
       "synonyms": [
-        "combine",
+        "embody",
+        "fuse",
         "merge",
-        "incorporate"
+        "assimilate",
+        "incorporate",
+        "swallow"
       ],
       "forms": {
         "n.": "integration"
@@ -5675,7 +6789,7 @@
       "word": "generate",
       "phonetic": "",
       "pos": "",
-      "core": "产生；生成",
+      "core": "v.产生，引起",
       "category": "unfamiliar",
       "level": "core",
       "custom": true,
@@ -5683,10 +6797,14 @@
       "source": "备考计划·试卷生词",
       "synonyms": [
         "produce",
-        "create"
+        "create",
+        "make",
+        "yield"
       ],
       "forms": {
-        "n.": "generation"
+        "n.": "generation",
+        "adj.": "generative",
+        "n.人": "generator"
       }
     },
     {
@@ -5740,7 +6858,9 @@
       "premium": false,
       "source": "备考计划·试卷生词",
       "synonyms": [],
-      "forms": {}
+      "forms": {
+        "adv.": "nasolabially"
+      }
     },
     {
       "id": "ev063",
@@ -5893,7 +7013,7 @@
       "word": "deny",
       "phonetic": "",
       "pos": "",
-      "core": "否认；拒绝给予",
+      "core": "v.否认",
       "category": "unfamiliar",
       "level": "core",
       "custom": true,
@@ -5902,7 +7022,8 @@
       "synonyms": [
         "refute",
         "contradict",
-        "reject"
+        "reject",
+        "disclaim"
       ],
       "forms": {
         "n.": "denial",
@@ -6088,7 +7209,7 @@
       "word": "interpret",
       "phonetic": "",
       "pos": "",
-      "core": "解释；理解；口译",
+      "core": "v.解释，说明",
       "category": "unfamiliar",
       "level": "core",
       "custom": true,
@@ -6096,10 +7217,13 @@
       "source": "备考计划·试卷生词",
       "synonyms": [
         "explain",
-        "understand"
+        "understand",
+        "translate",
+        "decode"
       ],
       "forms": {
-        "n.": "interpreter"
+        "n.": "interpretation",
+        "n.人": "interpreter"
       }
     },
     {
@@ -6126,7 +7250,7 @@
       "word": "concentration",
       "phonetic": "",
       "pos": "",
-      "core": "专注；集中；浓度",
+      "core": "n.专心，专注",
       "category": "unfamiliar",
       "level": "core",
       "custom": true,
@@ -6203,7 +7327,7 @@
       "word": "individuality",
       "phonetic": "",
       "pos": "",
-      "core": "个性；个体性",
+      "core": "n.独立性",
       "category": "unfamiliar",
       "level": "core",
       "custom": true,
@@ -6297,15 +7421,15 @@
       "word": "reliability",
       "phonetic": "",
       "pos": "",
-      "core": "可靠性；可信度",
+      "core": "n. 可靠，可信赖",
       "category": "unfamiliar",
       "level": "core",
       "custom": true,
       "premium": false,
       "source": "备考计划·试卷生词",
       "synonyms": [
-        "dependability",
-        "trustworthiness"
+        "dependable",
+        "unreliable"
       ],
       "forms": {
         "adj.": "reliable",
@@ -6537,7 +7661,7 @@
       "word": "sympathetically",
       "phonetic": "",
       "pos": "",
-      "core": "同情地；体谅地",
+      "core": "adv.同情地",
       "category": "unfamiliar",
       "level": "core",
       "custom": true,
@@ -6663,15 +7787,14 @@
       "word": "perception",
       "phonetic": "",
       "pos": "",
-      "core": "看法；认知；感知",
+      "core": "n.认知，看法",
       "category": "unfamiliar",
       "level": "core",
       "custom": true,
       "premium": false,
       "source": "备考计划·试卷生词",
       "synonyms": [
-        "view",
-        "understanding"
+        "ken"
       ],
       "forms": {
         "v.": "perceive"
@@ -6762,7 +7885,7 @@
       "word": "redefine",
       "phonetic": "",
       "pos": "",
-      "core": "重新定义",
+      "core": "v.重新定义",
       "category": "unfamiliar",
       "level": "core",
       "custom": true,
@@ -7297,10 +8420,787 @@
       "forms": {
         "adj.": "stubborn"
       }
+    },
+    {
+      "id": "pv_1796566486461",
+      "word": "assignment",
+      "phonetic": "",
+      "pos": "",
+      "core": "任务，职责",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "task",
+        "homework",
+        "duty",
+        "job"
+      ],
+      "forms": {
+        "n.": "assignee",
+        "v.": "assign"
+      },
+      "reason": "完全不认识",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "pv_1796566597117",
+      "word": "donors",
+      "phonetic": "",
+      "pos": "",
+      "core": "捐赠者(pl.)",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "donater",
+        "donator"
+      ],
+      "forms": {},
+      "reason": "词性词形变化",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "pv_1796566744664",
+      "word": "look for",
+      "phonetic": "",
+      "pos": "",
+      "core": "寻找",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "look after"
+      ],
+      "forms": {},
+      "reason": "拼写辨认模糊",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "pv_1796566783823",
+      "word": "turn to",
+      "phonetic": "",
+      "pos": "",
+      "core": "求助于；转向",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "拼写辨认模糊",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "pv_1796566823316",
+      "word": "cheer up",
+      "phonetic": "",
+      "pos": "",
+      "core": "高兴起来；振作起来",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "拼写辨认模糊",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "pv_1796566866262",
+      "word": "symbolic",
+      "phonetic": "",
+      "pos": "",
+      "core": "使用符号的；象征的",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {
+        "adv.": "symbolicly"
+      },
+      "reason": "词性词形变化",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "pv_1796566898581",
+      "word": "etiquette",
+      "phonetic": "",
+      "pos": "",
+      "core": "礼仪",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "pv_1796567155031",
+      "word": "manufacture",
+      "phonetic": "",
+      "pos": "",
+      "core": "制造",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "pv_1796567202815",
+      "word": "proficiency",
+      "phonetic": "",
+      "pos": "",
+      "core": "熟练，精通",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "ability",
+        "command",
+        "competence",
+        "skill"
+      ],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "pv_1796567279055",
+      "word": "cornerstone",
+      "phonetic": "",
+      "pos": "",
+      "core": "奠基石",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "foundation",
+        "basis",
+        "keystone",
+        "mainstay"
+      ],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "pv_1796567360950",
+      "word": "stereotype",
+      "phonetic": "",
+      "pos": "",
+      "core": "把...模式化",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "pv_1796652572096",
+      "word": "sustain",
+      "phonetic": "",
+      "pos": "",
+      "core": "v.承受，维持",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "maintain",
+        "support",
+        "keep",
+        "bear"
+      ],
+      "forms": {
+        "adj.": "sustainable",
+        "n.": "sustainability"
+      },
+      "reason": "完全不认识",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "pv_1796652688527",
+      "word": "charity",
+      "phonetic": "",
+      "pos": "",
+      "core": "n.慈善",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "charitable organization",
+        "agape"
+      ],
+      "forms": {},
+      "reason": "拼写辨认模糊",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "pv_1796652873092",
+      "word": "distinct",
+      "phonetic": "",
+      "pos": "",
+      "core": "adj. 清楚的，明显的",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "clear",
+        "different",
+        "separate",
+        "obvious",
+        "vivid",
+        "definite"
+      ],
+      "forms": {
+        "adv.": "distinctly",
+        "n.": "distinction"
+      },
+      "reason": "完全不认识",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "pv_1796652961575",
+      "word": "fall off",
+      "phonetic": "",
+      "pos": "",
+      "core": "脱落",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "pv_1796652980206",
+      "word": "tidy up",
+      "phonetic": "",
+      "pos": "",
+      "core": "整理",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "拼写辨认模糊",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "pv_1796653005384",
+      "word": "stick out",
+      "phonetic": "",
+      "pos": "",
+      "core": "伸出来",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "pv_1796653023962",
+      "word": "run away",
+      "phonetic": "",
+      "pos": "",
+      "core": "逃跑",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "拼写辨认模糊",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "pv_1796653097436",
+      "word": "emerge",
+      "phonetic": "",
+      "pos": "",
+      "core": "v.出现",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "appear",
+        "arise",
+        "come out",
+        "surface"
+      ],
+      "forms": {
+        "adj.": "emergent",
+        "n.": "emergence"
+      },
+      "reason": "拼写辨认模糊",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "pv_1796656656062",
+      "word": "threaten",
+      "phonetic": "",
+      "pos": "",
+      "core": "v.威胁",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "pv_1796656671215",
+      "word": "unwillingly",
+      "phonetic": "",
+      "pos": "",
+      "core": "不情愿地",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "词性词形变化",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "pv_1796656800190",
+      "word": "strategy",
+      "phonetic": "",
+      "pos": "",
+      "core": "n.策略",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "generalship"
+      ],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "pv_1796656876728",
+      "word": "sprit",
+      "phonetic": "",
+      "pos": "",
+      "core": "v.拆分",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "pv_1796824919900",
+      "word": "enhance",
+      "phonetic": "",
+      "pos": "",
+      "core": "n. | v.提高",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "improve",
+        "boost",
+        "strengthen",
+        "increase"
+      ],
+      "forms": {
+        "n.": "enhancement"
+      },
+      "reason": "拼写辨认模糊",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "pv_1796825238771",
+      "word": "optimize",
+      "phonetic": "",
+      "pos": "",
+      "core": "v.优化",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {
+        "n.": "optimization"
+      },
+      "reason": "完全不认识",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "pv_1796909716705",
+      "word": "lighthearted",
+      "phonetic": "",
+      "pos": "",
+      "core": "adj.轻松愉快的",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "pv_1796909733525",
+      "word": "cut off",
+      "phonetic": "",
+      "pos": "",
+      "core": "切断",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "prune",
+        "trim"
+      ],
+      "forms": {},
+      "reason": "拼写辨认模糊",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "pv_1796909871874",
+      "word": "accurate",
+      "phonetic": "",
+      "pos": "",
+      "core": "adj.精确的",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "correct",
+        "exact",
+        "precise",
+        "right"
+      ],
+      "forms": {
+        "adj.": "inaccurate",
+        "adv.": "accurately",
+        "n.": "accuracy"
+      },
+      "reason": "完全不认识",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "pv_1796910360162",
+      "word": "breed",
+      "phonetic": "",
+      "pos": "",
+      "core": "v.繁殖 | n.品种",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "bring up",
+        "raise",
+        "rear"
+      ],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "pv_1796910409519",
+      "word": "revise",
+      "phonetic": "",
+      "pos": "",
+      "core": "v.修订，修改",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "edit",
+        "review",
+        "modify",
+        "correct"
+      ],
+      "forms": {
+        "adj.": "revised",
+        "n.": "revision"
+      },
+      "reason": "完全不认识",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "pv_1796910443942",
+      "word": "repetition",
+      "phonetic": "",
+      "pos": "",
+      "core": "n.重复",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "rep"
+      ],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "pv_1796910503620",
+      "word": "reconstruct",
+      "phonetic": "",
+      "pos": "",
+      "core": "v.重建",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "pv_1796910549762",
+      "word": "retrieval",
+      "phonetic": "",
+      "pos": "",
+      "core": "n.重获",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {
+        "adv.": "retrievally"
+      },
+      "reason": "完全不认识",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "pv_1796910799653",
+      "word": "prematurely",
+      "phonetic": "",
+      "pos": "",
+      "core": "adv.过早地",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "pv_1796910866587",
+      "word": "estimate",
+      "phonetic": "",
+      "pos": "",
+      "core": "v.估计",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "appraisal",
+        "estimation",
+        "appraise",
+        "assessment"
+      ],
+      "forms": {},
+      "reason": "完全不认识",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "pv_1796910963628",
+      "word": "impact",
+      "phonetic": "",
+      "pos": "",
+      "core": "n.影响",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "effect",
+        "influence",
+        "impact",
+        "force"
+      ],
+      "forms": {},
+      "reason": "拼写辨认模糊",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "pv_1796911012671",
+      "word": "desperately",
+      "phonetic": "",
+      "pos": "",
+      "core": "adv.绝望地",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "词性词形变化",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "pv_1796911047834",
+      "word": "instantly",
+      "phonetic": "",
+      "pos": "",
+      "core": "adv.立刻，立即",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [
+        "immediately",
+        "at once",
+        "instantaneously"
+      ],
+      "forms": {},
+      "reason": "拼写辨认模糊",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "pv_1796911192506",
+      "word": "innovation",
+      "phonetic": "",
+      "pos": "",
+      "core": "n.创新，革新",
+      "category": "unfamiliar",
+      "level": "core",
+      "custom": true,
+      "premium": false,
+      "source": "备考计划·试卷生词",
+      "synonyms": [],
+      "forms": {},
+      "reason": "拼写辨认模糊",
+      "date": "2026-12-10"
     }
   ],
   "examImported": true,
   "examIds": [
+    "pv_1796566486461",
+    "g0058",
+    "pv_1796566597117",
+    "g0241",
+    "g1603",
+    "g1217",
+    "pv_1796566744664",
+    "pv_1796566783823",
+    "pv_1796566823316",
+    "pv_1796566866262",
+    "pv_1796566898581",
+    "g3420",
+    "pv_1796567155031",
+    "pv_1796567202815",
+    "pv_1796567279055",
+    "pv_1796567360950",
+    "ev058",
+    "ev090",
+    "pv_1796652572096",
+    "ev092",
+    "ev102",
+    "pv_1796652688527",
+    "g2714",
+    "ev096",
+    "pv_1796652873092",
+    "g2773",
+    "pv_1796652961575",
+    "pv_1796652980206",
+    "pv_1796653005384",
+    "pv_1796653023962",
+    "g0965",
+    "pv_1796653097436",
+    "pv_1796656656062",
+    "pv_1796656671215",
+    "ev125",
+    "g3397",
+    "g2966",
+    "g2308",
+    "pv_1796656800190",
+    "ev136",
+    "ev052",
+    "g2433",
+    "pv_1796656876728",
+    "ev076",
+    "ev144",
+    "g2547",
     "g3506",
     "g3502",
     "g0615",
@@ -7316,17 +9216,11 @@
     "g1898",
     "ev014",
     "ev015",
-    "ev016",
     "ev017",
     "ev018",
     "ev019",
-    "ev020",
     "ev021",
-    "ev022",
     "ev023",
-    "ev024",
-    "ev025",
-    "g0923",
     "ev027",
     "ev028",
     "g1054",
@@ -7334,35 +9228,25 @@
     "ev031",
     "ev032",
     "ev033",
-    "g1027",
     "ev035",
     "g1323",
     "ev037",
     "ev038",
-    "ev039",
     "g3626",
     "ev041",
-    "ev042",
-    "g0655",
     "g3291",
-    "g1285",
     "ev046",
     "g3662",
     "g0260",
     "ev049",
-    "g0261",
     "ev051",
-    "ev052",
     "ev053",
     "g0720",
-    "g0285",
     "ev056",
     "g3724",
-    "ev058",
     "ev059",
     "ev060",
     "ev061",
-    "g0513",
     "ev063",
     "ev064",
     "ev065",
@@ -7376,48 +9260,36 @@
     "ev073",
     "ev074",
     "ev075",
-    "ev076",
     "ev077",
     "g2301",
     "g2466",
     "ev080",
     "ev081",
     "g1376",
-    "ev083",
     "g2182",
     "ev085",
     "ev086",
     "ev087",
     "ev088",
     "ev089",
-    "ev090",
-    "ev091",
-    "ev092",
     "ev093",
-    "ev094",
     "ev095",
-    "ev096",
     "ev097",
     "g3253",
     "ev099",
     "ev100",
     "ev101",
-    "ev102",
     "g2782",
-    "g3582",
     "ev105",
     "ev106",
     "g0027",
     "g0349",
-    "g2714",
     "ev110",
     "ev111",
     "g2544",
     "ev113",
     "ev114",
     "ev115",
-    "ev116",
-    "g0332",
     "ev118",
     "ev119",
     "g2769",
@@ -7425,37 +9297,25 @@
     "p03",
     "ev123",
     "ev124",
-    "ev125",
     "ev126",
     "g2572",
-    "g0214",
-    "g0014",
     "ev130",
     "ev131",
     "g2801",
-    "ev133",
     "ev134",
-    "ev135",
-    "ev136",
     "ev137",
     "ev138",
     "ev139",
-    "ev140",
-    "g0658",
     "g1935",
     "ev143",
-    "ev144",
     "ev145",
     "g3783",
     "ev147",
     "ev148",
     "ev149",
     "ev150",
-    "g1102",
     "g2757",
-    "ev153",
     "g2669",
-    "ev155",
     "ev156",
     "ev157",
     "g0982",
@@ -7464,9 +9324,7 @@
     "ev161",
     "g0077",
     "g3664",
-    "g3585",
     "ev165",
-    "ev166",
     "ev167",
     "ev168",
     "ev169",
@@ -7488,15 +9346,43 @@
     "ev185",
     "g3519",
     "ev187",
-    "g3693",
-    "ev189",
-    "ev190"
+    "ev190",
+    "pv_1796824919900",
+    "pv_1796825238771",
+    "pv_1796909716705",
+    "pv_1796909733525",
+    "g2522",
+    "pv_1796909871874",
+    "g1891",
+    "g1240",
+    "g1778",
+    "pv_1796910360162",
+    "pv_1796910409519",
+    "pv_1796910443942",
+    "g1238",
+    "pv_1796910503620",
+    "pv_1796910549762",
+    "g3366",
+    "g2380",
+    "g0959",
+    "pv_1796910799653",
+    "g0969",
+    "pv_1796910866587",
+    "g1465",
+    "pv_1796910963628",
+    "pv_1796911012671",
+    "pv_1796911047834",
+    "g2949",
+    "g2308",
+    "g1206",
+    "pv_1796911192506"
   ],
   "prepMeta": {
-    "updatedAt": 0,
-    "syncedAt": 0,
-    "count": 0
+    "updatedAt": 1796911242472,
+    "syncedAt": 1796912311870,
+    "count": 221,
+    "live": true
   },
-  "prepAuto": "",
+  "prepAuto": "1",
   "prepPrevIds": []
 }

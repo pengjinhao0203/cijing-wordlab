@@ -1731,6 +1731,167 @@ function submitExam(){
 }
 
 /* ============================================================
+   词汇量测试（欧路式自适应）
+   ============================================================ */
+const VT_BACK_KEY = 'cijing_vt_best_v1';
+function vtBest(){ try{ return parseInt(localStorage.getItem(VT_BACK_KEY)||'0',10)||0; }catch(e){ return 0; } }
+function vtSetBest(v){ try{ if(v>vtBest()) localStorage.setItem(VT_BACK_KEY, String(v)); }catch(e){} }
+
+function startVocabTest(){
+  if(!window.VT || !(window.VT_BANK||[]).length){ toast('题库未加载'); return; }
+  openSheet('词汇量测试');
+  renderVTIntro();
+}
+function renderVTIntro(){
+  const best = vtBest();
+  $('#sheetBody').innerHTML = `<div class="vt-intro">
+    <div class="vt-hero">
+      <div class="vt-hero-icon">📈</div>
+      <h3>你的词汇量有多大？</h3>
+      <p>自适应选题，从易到难动态探测。每答一题即时估算，约 20 题即可出结果。</p>
+      ${best?`<div class="vt-score-lv">🏆 历史最佳 约 ${best} 词</div>`:''}
+    </div>
+    <div class="vt-rules">
+      <div class="vt-rule"><span class="vt-rule-ico">🎯</span><div><div class="vt-rule-t">看单词，选中文释义</div><div class="vt-rule-d">每题 3 个释义 +「以上都不对」+「不认识」。不确定就选「不认识」，比乱猜更准。</div></div></div>
+      <div class="vt-rule"><span class="vt-rule-ico">⚡</span><div><div class="vt-rule-t">难度自适应</div><div class="vt-rule-d">答对逐步加难、连续答对会快速探顶；答错或不认识立即回到你的真实水平附近。</div></div></div>
+      <div class="vt-rule"><span class="vt-rule-ico">📊</span><div><div class="vt-rule-t">给出估算与区间</div><div class="vt-rule-d">基于高考 3500 词库分 13 档估算，结果含置信下界与各类词表覆盖率。</div></div></div>
+    </div>
+    <button class="btn btn-primary btn-block" id="vtStart">开始测试</button>
+    <div class="vt-start-hint">答满 20 题后可随时结束；最多 60 题</div>
+  </div>`;
+  $('#vtStart').onclick = ()=>{ window.VT.start(); renderVTQuestion(); };
+  setSheetProgress('');
+}
+function renderVTQuestion(){
+  const q = window.VT.current();
+  if(!q){ renderVTResult(); return; }
+  const no = window.VT.questionNo();
+  const st = window.VT.state();
+  const live = st.n ? `<span class="vt-live">≈${Math.round(st.V)} 词</span>` : '';
+  const keys = ['A','B','C'];
+  const optsHTML = q.options.map((o,i)=>{
+    const special = i>=3;
+    const key = special ? (i===3?'—':'?') : keys[i];
+    return `<button class="vt-opt ${special?'special':''}" data-vt="${i}">
+      <span class="vt-opt-key">${key}</span><span>${esc(o)}</span></button>`;
+  }).join('');
+  $('#sheetBody').innerHTML = `<div class="vt-stage">
+    <div class="vt-top">
+      <div class="vt-prog"><div class="vt-prog-fill" style="width:${Math.min(100,Math.round((no-1)/60*100))}%"></div></div>
+      <span class="vt-count">第 ${no} 题</span>${live}
+    </div>
+    <div class="vt-prompt">这个单词的意思是？</div>
+    <div class="vt-word">${esc(q.word)}</div>
+    <div class="vt-opts">${optsHTML}</div>
+    <div id="vtFeedback"></div>
+  </div>`;
+  setSheetProgress(`${Math.min(no,60)} / 60`);
+  $$('.vt-opt').forEach(btn=>btn.onclick=()=>vtSubmit(+btn.dataset.vt));
+}
+function vtSubmit(idx){
+  const before = window.VT.current();
+  const r = window.VT.answer(idx);
+  if(!r) return;
+  // 标记选项状态
+  $$('.vt-opt').forEach(btn=>{
+    const i = +btn.dataset.vt;
+    btn.classList.add('dim');
+    btn.onclick = null;
+    if(before.correctIdx<3 && i===before.correctIdx) btn.classList.add('correct');
+    else if(i===4 && r.outcome==='unknown') btn.classList.add('wrong');
+    else if(before.correctIdx>=3 && i===3 && r.outcome==='correct') btn.classList.add('correct');
+    else if(i===idx && r.outcome==='wrong') btn.classList.add('wrong');
+  });
+  const ok = r.outcome==='correct';
+  const tag = ok ? '✓ 正确' : (r.outcome==='unknown' ? '○ 已记为不认识' : '✗ 答错');
+  const note = ok ? '' : (before.correctIdx>=3
+    ? '三个释义都不对，正确答案是「以上都不对」。'
+    : (r.outcome==='unknown' ? '不认识比乱猜更有价值，估分影响更小。' : ''));
+  $('#vtFeedback').innerHTML = `<div class="vt-fb ${ok?'ok':'no'}">
+    <div class="vt-fb-tag">${tag}</div>
+    <div class="vt-fb-exp">${esc(before.word)} — ${esc(before.correctExp)}</div>
+    ${note?`<div class="vt-fb-note">${note}</div>`:''}
+  </div>
+  <button class="btn btn-primary btn-block vt-next" id="vtNext">${window.VT.canFinish()?'下一题 / 查看结果':'下一题 →'}</button>
+  ${window.VT.canFinish()?`<button class="btn btn-ghost btn-block" id="vtFinishNow" style="margin-top:8px">结束并查看结果</button>`:''}`;
+  $('#vtNext').onclick = ()=> window.VT.current() ? renderVTQuestion() : renderVTResult();
+  const fin = $('#vtFinishNow'); if(fin) fin.onclick = renderVTResult;
+}
+function renderVTResult(){
+  const r = window.VT.result();
+  if(!r) return;
+  const V = r.V;
+  const lo = V<500 ? '＜500' : String(r.lo);
+  vtSetBest(V);
+  const levelName = V>=3500?'高考高分水平':V>=2500?'良好 · 接近考纲':V>=1500?'基础 · 需巩固':'起步 · 加油';
+  const pct = Math.min(100, Math.round(V/4600*100));
+  const C = 2*Math.PI*62;
+  const covHTML = r.coverage.map(c=>`<div class="vt-cov-row">
+    <span class="vt-cov-name">${esc(c.name)}</span>
+    <div class="vt-cov-bar"><div class="vt-cov-fill" style="width:${Math.round(c.rate*100)}%"></div></div>
+    <span class="vt-cov-pct">${Math.round(c.rate*100)}%</span>
+  </div>`).join('');
+  const missHTML = r.miss.length
+    ? r.miss.map(m=>`<div class="vt-miss-item"><span class="vt-miss-w">${esc(m.word)}</span><span class="vt-miss-e">${esc(m.exp)}</span><span class="vt-miss-t">${m.type}</span></div>`).join('')
+    : `<div class="vt-empty">🎉 本轮没有错词，全部答对！</div>`;
+  $('#sheetBody').innerHTML = `<div class="vt-fin">
+    <div class="vt-score">
+      <div class="vt-score-ring">
+        <svg width="150" height="150" viewBox="0 0 150 150">
+          <circle cx="75" cy="75" r="62" fill="none" stroke="var(--line-2)" stroke-width="9"/>
+          <circle cx="75" cy="75" r="62" fill="none" stroke="var(--primary)" stroke-width="9"
+            stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"
+            style="filter:drop-shadow(0 0 6px rgba(0,230,192,.5))"/>
+        </svg>
+        <div class="vt-score-num"><b>${V}</b><span>估算词汇量</span></div>
+      </div>
+      <div class="vt-score-label">${levelName}</div>
+      <div class="vt-score-range">置信范围 约 ${lo} – ${V} 词</div>
+      <div class="vt-score-lv">${esc(levelName)}</div>
+    </div>
+    <div class="vt-stats">
+      <div class="vt-stat ok"><b>${r.correct}</b><span>答对</span></div>
+      <div class="vt-stat no"><b>${r.wrong}</b><span>答错</span></div>
+      <div class="vt-stat uk"><b>${r.unknown}</b><span>不认识</span></div>
+    </div>
+    <div class="vt-sec-t">各类词表 · 覆盖率</div>
+    <div class="vt-cov">${covHTML}</div>
+    <div class="vt-sec-t">需巩固的词（${r.miss.length}）</div>
+    <div class="vt-miss">${missHTML}</div>
+    <div class="vt-actions">
+      ${r.miss.length?`<button class="btn btn-primary" id="vtAddMiss">错词加入复习</button>`:''}
+      <button class="btn btn-ghost" id="vtRetry">再测一次</button>
+    </div>
+  </div>`;
+  setSheetProgress('');
+  const add = $('#vtAddMiss');
+  if(add) add.onclick = ()=>vtAddMissToReview(r.miss);
+  $('#vtRetry').onclick = ()=>{ window.VT.start(); renderVTQuestion(); };
+}
+function vtAddMissToReview(miss){
+  let added=0;
+  miss.forEach(m=>{
+    // 匹配已有词（含 3500 / 自定义 / 精编）
+    let w = ALL_WORDS.find(x=>x.word.toLowerCase()===m.word.toLowerCase());
+    if(!w){
+      w = { id:'vt_'+m.word.toLowerCase(), word:m.word, phonetic:'', pos:'',
+            core:m.exp, category:'custom', level:'mid', custom:true, premium:false,
+            source:'词汇量测试' };
+      customWords.push(w);
+    }
+    const st = ws(w.id);
+    if(st){ st.seen=true; st.learned=true; st.due=Date.now(); st.streak=0; st.intervalIdx=0; }
+    // 写入错题本
+    if(!state.errors.find(e=>e.wordId===w.id && e.type==='词汇量测试')){
+      state.errors.unshift({ wordId:w.id, time:Date.now(), type:'词汇量测试', resolved:false, source:'词汇量测试' });
+    }
+    added++;
+  });
+  rebuildAllWords(); normalize(state); save();
+  toast(`已将 ${added} 个错词加入复习队列`);
+}
+
+/* ============================================================
    事件绑定 & 启动
    ============================================================ */
 function bindEvents(){
@@ -1741,6 +1902,8 @@ function bindEvents(){
   $('#contSpeak').onclick=(e)=>speakContinuation(e.currentTarget);
   $('#quickExam').onclick=startExam;
   $('#examBtn').onclick=startExam;
+  $('#quickVocab').onclick=startVocabTest;
+  $('#vocabTestBtn').onclick=startVocabTest;
   $('#importBtn').onclick=openImportPanel;
   $('#libLoadMore').onclick=()=>{ libPage++; drawWordList(); };
   $('#sheetClose').onclick=closeSheet;

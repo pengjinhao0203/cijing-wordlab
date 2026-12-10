@@ -1001,6 +1001,96 @@ async function syncPrepVocab(silent){
   }
 }
 
+/* ---------------- 答题详情聚合（用于答后反馈） ---------------- */
+/* 词形归一：用于把复习词与读后续写例句里的词做宽松匹配 */
+function stemWord(w){
+  return String(w||'').toLowerCase().replace(/[^a-z]/g,'')
+    .replace(/(ies)$/,'y').replace(/(ingly|edly|ing|ed|es|s)$/,'');
+}
+/* 从 33 句读后续写范例中找出包含该词的句子，返回其"运用类型/适用场景"。
+   没有匹配则返回空数组（对应"如果没有就不显示"）。 */
+function matchContinuationUse(w){
+  const arr = window.CONTINUATION_SENTENCES || [];
+  const word = String(w.word||'').toLowerCase().trim();
+  if(!word) return [];
+  const sw = stemWord(word);
+  if(sw.length<3) return [];
+  const out=[];
+  arr.forEach(s=>{
+    const en = String(s.en||'');
+    // 抽取英文单词并归一，做词干相等匹配（覆盖词形变化）
+    const toks = (en.match(/[A-Za-z][A-Za-z'-]*/g)||[]).map(stemWord);
+    if(toks.indexOf(sw)===-1) return;
+    // pattern 形如 "... ｜ 适用：xxx。"
+    let use='';
+    const m = String(s.pattern||'').split(/适用[：:]/);
+    if(m.length>1) use = m[m.length-1].replace(/[。.]\s*$/,'').trim();
+    else use = String(s.pattern||'').trim();
+    if(use) out.push({ no:s.no, use:use, en:en });
+  });
+  return out;
+}
+
+/* 聚合一个词的全部信息（跨同名数据源） */
+function buildWordDetail(w){
+  const name = String(w.word||'').toLowerCase();
+  const detail = {
+    word:w.word, phonetic:w.phonetic||'', core:w.core||'',
+    senses:[],            // [{meaning, example, exampleCn}]
+    forms:[],             // [{label, items:[{w,m}]}]  词根/词形/同根词族
+    synonyms:[],          // [str]
+    collocations:[],      // [str]
+    continuation:[]       // [{no, use, en}]
+  };
+  const seenSense=new Set(), seenSyn=new Set(), seenCol=new Set();
+  // 收集所有与 w 同名（或词族同根）的词条，合并信息
+  const sources = ALL_WORDS.filter(x=> x.word && x.word.toLowerCase()===name);
+  if(!sources.length) sources.push(w);
+  // 也纳入内嵌 EXAM_VOCAB 同名条（近义词/词形常在这里）
+  (window.EXAM_VOCAB||[]).forEach(x=>{
+    if(x.word && x.word.toLowerCase()===name && !sources.some(s=>s.id===('pv_'+x.id) || s.id===x.id)) sources.push(x);
+  });
+  sources.forEach(src=>{
+    // 释义（含例句）
+    (src.senses||[]).forEach(s=>{
+      const key=(s.meaning||'').trim();
+      if(key && !seenSense.has(key)){
+        seenSense.add(key);
+        detail.senses.push({meaning:key, example:s.example||'', exampleCn:s.exampleCn||''});
+      }
+    });
+    if(!(src.senses||[]).length && src.core){
+      const key=src.core.trim();
+      if(key && !seenSense.has(key)){ seenSense.add(key); detail.senses.push({meaning:key, example:'', exampleCn:''}); }
+    }
+    // 近义词
+    (src.synonyms||[]).forEach(s=>{ s=String(s).trim(); if(s && !seenSyn.has(s)){ seenSyn.add(s); detail.synonyms.push(s); } });
+    // 搭配
+    (src.collocations||[]).forEach(s=>{ s=String(s).trim(); if(s && !seenCol.has(s)){ seenCol.add(s); detail.collocations.push(s); } });
+    // 词根/词缀
+    (src.roots||[]).forEach(r=>{ if(r && r.part) detail.forms.push({label:'词根词缀', w:r.part, m:r.meaning||''}); });
+    // 同根词族
+    (src.family||[]).forEach(f=>{ if(f && f.word) detail.forms.push({label:'同根词族', w:f.word, m:f.meaning||''}); });
+    // 词形变化（备考站 forms: {n.:'xx', v.:'yy'}）
+    if(src.forms && typeof src.forms==='object' && !Array.isArray(src.forms)){
+      Object.keys(src.forms).forEach(k=>{
+        const v=src.forms[k]; if(v) detail.forms.push({label:'词形变化', w: String(v), m:k});
+      });
+    }
+  });
+  // 主释义兜底
+  if(!detail.senses.length && w.core) detail.senses.push({meaning:w.core, example:'', exampleCn:''});
+  // 读后续写运用类型
+  detail.continuation = matchContinuationUse(w);
+  // forms 去重
+  const seenForm=new Set();
+  detail.forms = detail.forms.filter(f=>{
+    const k=f.label+'|'+f.w+'|'+f.m;
+    if(seenForm.has(k)) return false; seenForm.add(k); return true;
+  });
+  return detail;
+}
+
 /* 渲染同步结果到导入面板 */
 function renderPrepResult(r){
   const box = $('#importResult');
@@ -1180,11 +1270,79 @@ function renderQuestion(area, w, mode){
   }
 }
 function modeLabel(m){ return {middle:'看英说中',reverse:'看中说英',spell:'拼写',sentence:'造句'}[m]||'检索'; }
+/* 答后详情卡：ok=true 仅显示中文意思；ok=false 显示全部详细信息 */
+function answerDetailHTML(w, ok){
+  const d = buildWordDetail(w);
+  const speak = speakBtnHTML(w.word);
+  let h = `<div class="ad-card ${ok?'ad-ok':'ad-no'}">`;
+  h += `<div class="ad-head">${speak}<span class="ad-word">${esc(w.word)}</span>`;
+  if(d.phonetic) h += `<span class="ad-phon">${esc(d.phonetic)}</span>`;
+  h += `</div>`;
+
+  if(ok){
+    // 答对：中文意思（主释义 = core 或第一条释义）
+    const main = d.core || (d.senses[0] && d.senses[0].meaning) || '';
+    h += `<div class="ad-sec"><div class="ad-sec-t">中文意思</div><div class="ad-mean">${esc(main)}</div></div>`;
+    const s0 = d.senses.find(s=>s.example) || d.senses[0];
+    if(s0 && s0.example){
+      h += `<div class="ad-sec ad-ex-sec"><div class="ad-eg">${esc(s0.example)}</div>`;
+      if(s0.exampleCn) h += `<div class="ad-egcn">${esc(s0.exampleCn)}</div>`;
+      h += `</div>`;
+    }
+  }else{
+    // 答错：所有释义（一词多义）
+    if(d.senses.length){
+      h += `<div class="ad-sec"><div class="ad-sec-t">全部释义 <span class="ad-cnt">${d.senses.length}</span></div>`;
+      d.senses.forEach((s,i)=>{ h += `<div class="ad-sense"><b>${i+1}.</b> ${esc(s.meaning)}</div>`; });
+      h += `</div>`;
+    }
+    // 词根变形 / 词形（按类别分组）
+    if(d.forms.length){
+      const groups={};
+      d.forms.forEach(f=>{ (groups[f.label]=groups[f.label]||[]).push(f); });
+      h += `<div class="ad-sec"><div class="ad-sec-t">词根变形</div>`;
+      Object.keys(groups).forEach(label=>{
+        h += `<div class="ad-grp"><span class="ad-grp-l">${esc(label)}</span><span class="ad-grp-v">` +
+          groups[label].map(f=> esc(f.w) + (f.m?`<i>${esc(f.m)}</i>`:'') ).join(' · ') + `</span></div>`;
+      });
+      h += `</div>`;
+    }
+    // 近义词
+    if(d.synonyms.length){
+      h += `<div class="ad-sec"><div class="ad-sec-t">近义词</div><div class="ad-syn">` +
+        d.synonyms.map(s=>`<span class="ad-chip">${esc(s)}</span>`).join('') + `</div></div>`;
+    }
+    // 语境例句
+    const withEx = d.senses.filter(s=>s.example);
+    if(withEx.length){
+      h += `<div class="ad-sec"><div class="ad-sec-t">语境例句</div>`;
+      withEx.forEach(s=>{
+        h += `<div class="ad-eg">${esc(s.example)}</div>`;
+        if(s.exampleCn) h += `<div class="ad-egcn">${esc(s.exampleCn)}</div>`;
+      });
+      h += `</div>`;
+    }
+    // 读后续写运用类型（没有就不显示）
+    if(d.continuation.length){
+      h += `<div class="ad-sec ad-cont"><div class="ad-sec-t">读后续写 · 运用类型</div>`;
+      d.continuation.forEach(c=>{
+        h += `<div class="ad-cont-item"><span class="ad-cont-no">#${c.no}</span><span>${esc(c.use)}</span></div>`;
+      });
+      h += `</div>`;
+    }
+  }
+  h += `</div>`;
+  return h;
+}
+
 function revealAnswer(){
   const w = revQueue[revIdx];
   const slot = $('#answerSlot'); if(!slot) return;
-  let html = `<div class="rc-answer"><div class="ans-mean">${esc(w.core)}</div>`;
-  const s0 = (w.senses||[])[0];
+  // 先显示主释义供自评；判定对错后 grade 会渲染完整详情
+  const d = buildWordDetail(w);
+  const main = d.core || (d.senses[0] && d.senses[0].meaning) || '';
+  let html = `<div class="rc-answer"><div class="ans-mean">${esc(main)}</div>`;
+  const s0 = (d.senses||[])[0];
   if(s0 && s0.example) html += `<div class="ans-ex">${esc(s0.example)}</div>`;
   if(s0 && s0.exampleCn) html += `<div class="ans-excn">${esc(s0.exampleCn)}</div>`;
   html += `</div>`;
@@ -1225,9 +1383,14 @@ function grade(ok){
     state.errors.unshift({wordId:w.id, time:now, type:'检索失败', resolved:false});
   }
   save();
-  $('#reviewArea').insertAdjacentHTML('afterbegin',
-    `<div class="result-banner ${ok?'ok':'no'}">${ok?'✅ 提取成功 · 下次间隔 '+INTERVALS[s.intervalIdx]+' 天':'❌ 已记录错题 · 明天复测'}</div>`);
-  setTimeout(()=>{ revIdx++; revPhase='ask'; drawReviewArea(); renderReview(); }, 700);
+  // 展示答后详情卡：答对显示中文意思，答错显示全部信息
+  const slot = $('#answerSlot');
+  if(slot) slot.innerHTML = answerDetailHTML(w, ok);
+  $('#actionSlot').innerHTML = `<div class="review-actions">
+    <button class="btn btn-primary btn-block" id="revNext">下一题 →</button>
+  </div>`;
+  const nextBtn = $('#revNext');
+  if(nextBtn) nextBtn.onclick = ()=>{ revIdx++; revPhase='ask'; drawReviewArea(); renderReview(); };
 }
 function bumpMastery(w, delta){
   const m = ws(w.id).mastery;

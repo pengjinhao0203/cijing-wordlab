@@ -1,10 +1,10 @@
 {
   "app": "cijing-wordlab",
   "ver": 3,
-  "updatedAt": 1796869060503,
-  "device": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_3_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.86 Mo",
+  "updatedAt": 1796912033872,
+  "device": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
   "stats": {
-    "words": 190,
+    "words": 191,
     "errors": 190,
     "streak": 2
   },
@@ -3239,6 +3239,23 @@
           "useR": 0,
           "useP": 0
         }
+      },
+      "n08": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1796998432330,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
       }
     },
     "daily": {
@@ -3250,7 +3267,7 @@
       },
       "2026-12-10": {
         "reviews": 0,
-        "newWords": 0,
+        "newWords": 1,
         "correct": 0,
         "total": 0
       }

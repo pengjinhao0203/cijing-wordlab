@@ -1,7 +1,7 @@
 {
   "app": "cijing-wordlab",
   "ver": 3,
-  "updatedAt": 1796913160026,
+  "updatedAt": 1796913176738,
   "device": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
   "stats": {
     "words": 253,
@@ -3923,17 +3923,17 @@
       "pv_1796653005384": {
         "seen": true,
         "learned": true,
-        "streak": 0,
-        "intervalIdx": 0,
-        "due": 1796912311870,
-        "lastReview": null,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1796999575209,
+        "lastReview": 1796913175209,
         "errorCount": 0,
         "mastery": {
           "formR": 0,
           "formP": 0,
-          "meaningR": 0,
+          "meaningR": 12,
           "meaningP": 0,
-          "useR": 0,
+          "useR": 12,
           "useP": 0
         }
       },
@@ -4320,10 +4320,10 @@
         "total": 3
       },
       "2026-12-10": {
-        "reviews": 8,
+        "reviews": 9,
         "newWords": 17,
-        "correct": 6,
-        "total": 8
+        "correct": 7,
+        "total": 9
       }
     },
     "errors": [
@@ -4623,7 +4623,7 @@
         "wordId": "pv_1796653005384",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {

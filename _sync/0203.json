@@ -1,12 +1,12 @@
 {
   "app": "cijing-wordlab",
   "ver": 3,
-  "updatedAt": 1796836246586,
+  "updatedAt": 1796869060503,
   "device": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_3_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.86 Mo",
   "stats": {
     "words": 190,
     "errors": 190,
-    "streak": 1
+    "streak": 2
   },
   "state": {
     "words": {
@@ -115,15 +115,15 @@
       "g0162": {
         "seen": true,
         "learned": true,
-        "streak": 0,
-        "intervalIdx": 0,
-        "due": 1796834643094,
-        "lastReview": null,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1796922647761,
+        "lastReview": 1796836247761,
         "errorCount": 0,
         "mastery": {
-          "formR": 0,
+          "formR": 12,
           "formP": 0,
-          "meaningR": 0,
+          "meaningR": 12,
           "meaningP": 0,
           "useR": 0,
           "useP": 0
@@ -3243,10 +3243,16 @@
     },
     "daily": {
       "2026-12-09": {
-        "reviews": 2,
+        "reviews": 3,
         "newWords": 0,
-        "correct": 2,
-        "total": 2
+        "correct": 3,
+        "total": 3
+      },
+      "2026-12-10": {
+        "reviews": 0,
+        "newWords": 0,
+        "correct": 0,
+        "total": 0
       }
     },
     "errors": [
@@ -3303,7 +3309,7 @@
         "wordId": "g0162",
         "time": 1796834643094,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4581,8 +4587,8 @@
         "source": "备考计划"
       }
     ],
-    "streak": 1,
-    "lastActive": "2026-12-09",
+    "streak": 2,
+    "lastActive": "2026-12-10",
     "examHistory": []
   },
   "customWords": [

@@ -1001,6 +1001,63 @@ async function syncPrepVocab(silent){
   }
 }
 
+/* ---------------- 拼写：语境例句挖空 ---------------- */
+let revCloze = null;   // 当前拼写题的挖空数据
+function normSpelling(v){ return String(v||'').toLowerCase().trim().replace(/[^a-z]/g,''); }
+function escRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+
+/* 为该词挑一句含它的例句并挖空；无合适句子返回 null（降级为看义拼写） */
+function buildCloze(w){
+  const name = String(w.word||'').toLowerCase().trim();
+  const sw = stemWord(name);
+  if(sw.length<2) return null;
+  const cands = [];
+  // 1) 该词各来源的例句
+  const d = buildWordDetail(w);
+  d.senses.forEach(s=>{ if(s.example) cands.push({en:s.example, cn:s.exampleCn||'', src:'例句'}); });
+  ALL_WORDS.filter(x=>x.word && x.word.toLowerCase()===name).forEach(x=>{
+    (x.senses||[]).forEach(s=>{ if(s.example) cands.push({en:s.example, cn:s.exampleCn||'', src:'例句'}); });
+  });
+  // 2) 读后续写范例中出现该词的句子
+  (window.CONTINUATION_SENTENCES||[]).forEach(s=>{
+    const en = String(s.en||'');
+    if((en.match(/[A-Za-z][A-Za-z'-]*/g)||[]).some(t=>stemWord(t)===sw))
+      cands.push({en, cn:s.zh||'', src:'读后续写'});
+  });
+  // 选一句：优先有中文、长度适中
+  const seen = new Set();
+  let best=null;
+  for(const c of cands){
+    if(seen.has(c.en)) continue; seen.add(c.en);
+    const toks = c.en.match(/[A-Za-z][A-Za-z'-]*/g)||[];
+    const hit = toks.find(t=>stemWord(t)===sw);
+    if(!hit) continue;
+    const score = (c.cn?2:0) + (c.en.length>=24 && c.en.length<=150?2:0) + (c.src==='读后续写'?1:0);
+    if(!best || score>best.score) best={...c, hit, answer:hit.toLowerCase(), score};
+  }
+  if(!best) return null;
+  const m = new RegExp('\\b'+escRe(best.hit)+'\\b').exec(best.en);
+  if(!m) return null;
+  const before = esc(best.en.slice(0,m.index));
+  const after  = esc(best.en.slice(m.index+best.hit.length));
+  return {
+    before, after, answer: best.answer, base: name, cn: best.cn, src: best.src,
+    fullEscaped: before + esc(best.hit) + after
+  };
+}
+
+/* 拼写判分：忽略大小写/连字符/空格；接受语境中的实际词形或该词原形 */
+function checkSpelling(input, w, cloze){
+  const v = normSpelling(input);
+  if(!v) return false;
+  if(v===normSpelling(w.word)) return true;
+  if(cloze){
+    if(v===normSpelling(cloze.answer) || v===normSpelling(cloze.base)) return true;
+    if(stemWord(v)===stemWord(cloze.answer) && Math.abs(v.length-cloze.answer.length)<=2) return true;
+  }
+  return false;
+}
+
 /* ---------------- 答题详情聚合（用于答后反馈） ---------------- */
 /* 词形归一：用于把复习词与读后续写例句里的词做宽松匹配 */
 function stemWord(w){
@@ -1235,8 +1292,22 @@ function renderQuestion(area, w, mode){
   } else if(mode==='reverse'){
     html += `<div class="rc-word small">${esc(w.core)}</div><div class="rc-prompt">看中文，说出英文单词</div>`;
   } else if(mode==='spell'){
-    html += `<div class="rc-word-row">${speak}<span class="rc-word small">${esc(w.word)}</span></div><div class="rc-phon">${esc(w.phonetic)}</div><div class="rc-prompt">拼写这个单词</div>
-      <input class="rc-input" id="rcInput" placeholder="请输入英文" autocomplete="off" autocapitalize="off">`;
+    revCloze = buildCloze(w);
+    if(revCloze){
+      const src = revCloze.src==='读后续写' ? '读后续写语境' : '语境例句';
+      html += `<div class="rc-prompt">${src} · 看语境，填出空格中的单词</div>`;
+      html += `<div class="cloze-sentence">${revCloze.before}<span class="cloze-blank">______</span>${revCloze.after}</div>`;
+      if(revCloze.cn) html += `<div class="cloze-cn">${esc(revCloze.cn)}</div>`;
+      html += `<div class="cloze-audio">${speak}<span>听发音</span></div>`;
+      html += `<input class="rc-input" id="rcInput" placeholder="填入空格中的英文单词" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+    }else{
+      // 无例句 → 看义拼写（仍隐藏单词，不给音标泄题）
+      const main = w.core || (w.senses&&w.senses[0]&&w.senses[0].meaning) || '';
+      html += `<div class="rc-prompt">看中文释义拼写（该词暂无例句）</div>`;
+      html += `<div class="rc-word">${esc(main)}</div>`;
+      html += `<div class="cloze-audio">${speak}<span>听发音</span></div>`;
+      html += `<input class="rc-input" id="rcInput" placeholder="拼写这个英文单词" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+    }
   } else if(mode==='sentence'){
     html += `<div class="rc-word-row">${speak}<span class="rc-word small">${esc(w.word)}</span></div><div class="rc-prompt">用这个词造一个句子（产出性检测）</div>
       <input class="rc-input" id="rcInput" placeholder="在心里造句，或写下关键词" autocomplete="off">`;
@@ -1246,14 +1317,15 @@ function renderQuestion(area, w, mode){
 
   if(mode==='spell'||mode==='sentence'){
     $('#actionSlot').innerHTML = `<div class="review-actions">
-      <button class="btn btn-ghost" id="revealBtn">显示答案</button>
-      <button class="btn btn-primary" id="selfCheck">完成</button>
+      <button class="btn btn-ghost" id="revealBtn">${mode==='spell'?'看拼写':'显示答案'}</button>
+      <button class="btn btn-primary" id="selfCheck">${mode==='spell'?'提交拼写':'完成'}</button>
     </div>`;
     $('#revealBtn').onclick = revealAnswer;
     $('#selfCheck').onclick = ()=>{
       if(mode==='spell'){
-        const v = ($('#rcInput').value||'').trim().toLowerCase();
-        grade(v===w.word.toLowerCase());
+        const v = ($('#rcInput').value||'');
+        if(!v.trim()){ toast('请先拼出单词'); return; }
+        grade(checkSpelling(v, w, revCloze));
       } else {
         revealAnswer();
         $('#actionSlot').innerHTML = selfGradeBtns();
@@ -1338,14 +1410,26 @@ function answerDetailHTML(w, ok){
 function revealAnswer(){
   const w = revQueue[revIdx];
   const slot = $('#answerSlot'); if(!slot) return;
-  // 先显示主释义供自评；判定对错后 grade 会渲染完整详情
-  const d = buildWordDetail(w);
-  const main = d.core || (d.senses[0] && d.senses[0].meaning) || '';
-  let html = `<div class="rc-answer"><div class="ans-mean">${esc(main)}</div>`;
-  const s0 = (d.senses||[])[0];
-  if(s0 && s0.example) html += `<div class="ans-ex">${esc(s0.example)}</div>`;
-  if(s0 && s0.exampleCn) html += `<div class="ans-excn">${esc(s0.exampleCn)}</div>`;
-  html += `</div>`;
+  const mode = effectiveMode(w);
+  let html = '';
+  if(mode==='spell'){
+    // 拼写题：直接给出正确拼写（含挖空词的原形与语境词形）
+    const clue = revCloze ? revCloze.answer : w.word;
+    html += `<div class="rc-answer spell-reveal"><div class="ans-mean">${esc(w.word)}</div>`;
+    if(revCloze && revCloze.answer!==w.word.toLowerCase())
+      html += `<div class="ans-ex">句中形式：${esc(revCloze.answer)}</div>`;
+    if(revCloze) html += `<div class="ans-excn cloze-filled">${revCloze.fullEscaped}</div>`;
+    html += `</div>`;
+  }else{
+    // 先显示主释义供自评；判定对错后 grade 会渲染完整详情
+    const d = buildWordDetail(w);
+    const main = d.core || (d.senses[0] && d.senses[0].meaning) || '';
+    html += `<div class="rc-answer"><div class="ans-mean">${esc(main)}</div>`;
+    const s0 = (d.senses||[])[0];
+    if(s0 && s0.example) html += `<div class="ans-ex">${esc(s0.example)}</div>`;
+    if(s0 && s0.exampleCn) html += `<div class="ans-excn">${esc(s0.exampleCn)}</div>`;
+    html += `</div>`;
+  }
   slot.innerHTML = html;
   $('#actionSlot').innerHTML = selfGradeBtns();
   bindSelfGrade();

@@ -1665,6 +1665,26 @@ function renderDashboard(){
     const color = e.type==='试卷生词' ? '#ff4d4d' : m.color;
     return `<div class="error-item"><div><div class="ei-word">${esc(w.word)} ${srcTagHTML(w)}</div><div class="ei-meta">${esc(w.core)} · ${fmtDate(e.time)}</div></div><span class="ei-type" style="background:${color}18;color:${color}">${e.resolved?'已清':typeLabel}</span></div>`;
   }).join('') : `<div class="empty-state" style="padding:24px">暂无错题，继续保持</div>`;
+
+  // ---- AI 智能诊断 ----
+  const dashAI = $('#dashAI');
+  if(dashAI && window.AIAnalysis){
+    const themesData = Object.entries(themes).map(([name,arr])=>({
+      name, score: Math.round(arr.reduce((x,y)=>x+y,0)/arr.length)
+    }));
+    const trendData = vals.slice(); // 近7日复习数
+    const categoriesData = Object.entries(CATEGORY_META).map(([k,m])=>{
+      const list = WORDS.filter(w=>w.category===k);
+      return { name:m.name, pct: list.length ? Math.round(list.filter(w=>ws(w.id).learned).length/list.length*100) : 0, color:m.color };
+    });
+    const learnedTotal = ALL_WORDS.filter(w=>ws(w.id) && ws(w.id).learned).length;
+    const diag = window.AIAnalysis.analyzeDashboard({
+      avg, dims, categories:categoriesData, themes:themesData,
+      trend:trendData, errorCount:state.errors.filter(e=>!e.resolved).length,
+      learnedTotal
+    });
+    dashAI.innerHTML = aiCardHTML(diag, {compact:true});
+  }
 }
 
 const HACK={
@@ -1871,6 +1891,36 @@ function vtSubmit(idx){
   $('#vtNext').onclick = ()=> window.VT.current() ? renderVTQuestion() : renderVTResult();
   const fin = $('#vtFinishNow'); if(fin) fin.onclick = renderVTResult;
 }
+/* ---------- AI 智能诊断卡片（本地规则引擎，数据驱动） ---------- */
+function aiCardHTML(a, opts){
+  opts = opts||{};
+  if(!a) return '';
+  const metricsHTML = (a.metrics||[]).map(m=>`
+    <div class="ai-metric">
+      <div class="ai-metric-val" style="color:${m.color}">${m.val}<small>%</small></div>
+      <div class="ai-metric-lab">${esc(m.label)}</div>
+    </div>`).join('');
+  const actionsHTML = (a.actions||[]).map((t,i)=>`
+    <div class="ai-action"><span class="ai-action-n">${i+1}</span><span>${esc(t)}</span></div>`).join('');
+  let extra='';
+  if(a.recProdNote) extra += `<div class="ai-note">${esc(a.recProdNote)}</div>`;
+  if(a.weakest && a.weakest.length){
+    extra += `<div class="ai-tags">${a.weakest.map(w=>`<span class="ai-tag">薄弱：${esc(w.name)}${w.rate!=null?' '+w.rate+'%':''}</span>`).join('')}</div>`;
+  }
+  return `<div class="ai-card">
+    <div class="ai-head">
+      <span class="ai-badge">✦ AI 诊断</span>
+      <span class="ai-tier" style="color:${a.tierColor||a.gradeColor||'var(--primary)'}">${esc(a.tier||a.grade||'')}</span>
+    </div>
+    <div class="ai-summary">${esc(a.summary)}</div>
+    <div class="ai-metrics">${metricsHTML}</div>
+    ${extra}
+    <div class="ai-sec-t">🎯 提升建议</div>
+    <div class="ai-actions">${actionsHTML}</div>
+    <div class="ai-foot">基于本地认知诊断模型生成 · 仅供学习参考</div>
+  </div>`;
+}
+
 function renderVTResult(){
   const r = window.VT.result();
   if(!r) return;
@@ -1908,6 +1958,7 @@ function renderVTResult(){
       <div class="vt-stat no"><b>${r.wrong}</b><span>答错</span></div>
       <div class="vt-stat uk"><b>${r.unknown}</b><span>不认识</span></div>
     </div>
+    ${aiCardHTML(window.AIAnalysis ? window.AIAnalysis.analyzeVocabTest(r) : null)}
     <div class="vt-sec-t">各类词表 · 覆盖率</div>
     <div class="vt-cov">${covHTML}</div>
     <div class="vt-sec-t">需巩固的词（${r.miss.length}）</div>

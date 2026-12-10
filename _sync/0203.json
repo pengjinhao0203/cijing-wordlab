@@ -1,10 +1,10 @@
 {
   "app": "cijing-wordlab",
   "ver": 3,
-  "updatedAt": 1796912210523,
+  "updatedAt": 1796912221195,
   "device": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
   "stats": {
-    "words": 202,
+    "words": 204,
     "errors": 190,
     "streak": 2
   },
@@ -3393,6 +3393,23 @@
           "useP": 0
         }
       },
+      "m02": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1796998619667,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
       "m03": {
         "seen": true,
         "learned": true,
@@ -3416,6 +3433,23 @@
         "streak": 1,
         "intervalIdx": 1,
         "due": 1796998592632,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "m07": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1796998611458,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -3454,7 +3488,7 @@
       },
       "2026-12-10": {
         "reviews": 0,
-        "newWords": 12,
+        "newWords": 14,
         "correct": 0,
         "total": 0
       }

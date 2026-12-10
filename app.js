@@ -8,6 +8,10 @@
 
 const { WORDS, READINGS, CATEGORY_META, INTERVALS } = window.WORD_DATA;
 const FULL_WORDS = window.FULL_WORDS || [];
+const EXTRA_WORDS = window.EXTRA_WORDS || [];     // 补充词库：译林教材 + 四六级/雅思拓展词
+const WORD_TAGS = window.WORD_TAGS || {};         // 考试标签映射 word -> mask
+const FULL_SET = new Set(FULL_WORDS.map(w=>String(w.word).toLowerCase())); // 高考3500词集合
+const YILIN_SET = new Set(window.YILIN_SET || []); // 译林教材词集合
 const DAY = 86400000;
 const STORE_KEY = 'cijing_state_v1';
 
@@ -22,6 +26,14 @@ try{ customWords = JSON.parse(localStorage.getItem('cijing_custom_words_v1')||'[
 const ALL_WORDS = (function(){
   const map = new Map();
   FULL_WORDS.forEach(w=> map.set(w.id, Object.assign({}, w)));
+  // 补充词（译林教材 + 四六级/雅思拓展词），按单词去重：高考词库已有的不重复纳入
+  const seenNames = new Set(FULL_WORDS.map(w=>String(w.word).toLowerCase()));
+  EXTRA_WORDS.forEach(w=>{
+    const nm = String(w.word).toLowerCase();
+    if(seenNames.has(nm)) return;   // 高考词库已收录，标签靠 WORD_TAGS 查询即可
+    seenNames.add(nm);
+    map.set(w.id, w);
+  });
   // 精编词用其原始id（n01等），并标记premium
   WORDS.forEach(w=> map.set(w.id, Object.assign({level:'core',premium:true}, w, {id:w.id})));
   // 自定义词
@@ -747,7 +759,7 @@ function renderStudyStep(){
   $('#studySkip').onclick = ()=>{ const s=ws(w.id); s.seen=true; s.due=Date.now(); save(); studyIdx++; renderStudyStep(); };
 }
 function wordCardHTML(w){
-  let html = `<div class="swc-word-row"><span class="swc-word">${esc(w.word)}</span>${speakBtnHTML(w.word)}</div><div class="swc-phon">${esc(w.phonetic)} ${esc(w.pos||'')}</div>`;
+  let html = `<div class="swc-word-row"><span class="swc-word">${esc(w.word)}</span>${srcTagHTML(w)}${speakBtnHTML(w.word)}</div><div class="swc-phon">${esc(w.phonetic)} ${esc(w.pos||'')}</div>`;
   html += `<div class="swc-label">核心</div><div class="swc-sense"><span class="s-mean">${esc(w.core)}</span></div>`;
 
   if(w.category==='new'){
@@ -795,6 +807,7 @@ function wordCardHTML(w){
    ============================================================ */
 let libFilter = 'all';       // 类别筛选（精编五类）
 let libLevel = 'all';        // 词频等级筛选
+let libSrc = 'all';          // 来源筛选（高考/译林/四六级/雅思）
 let libPage = 0;
 const LIB_PAGE_SIZE = 50;
 const LEVEL_INFO = {
@@ -818,6 +831,12 @@ function renderLibrary(){
     $$('#libLevelFilters .chip').forEach(x=>x.classList.toggle('active',x===c));
     drawWordList();
   });
+  // 考试来源筛选
+  $$('#libSrcFilters .chip').forEach(c=>c.onclick=()=>{
+    libSrc=c.dataset.src; libPage=0;
+    $$('#libSrcFilters .chip').forEach(x=>x.classList.toggle('active',x===c));
+    drawWordList();
+  });
   drawWordList();
 }
 function filteredWords(){
@@ -833,6 +852,17 @@ function filteredWords(){
       else if(libLevel==='custom'){ if(!w.custom) return false; }
       else { if(w.level!==libLevel || w.premium || w.custom) return false; }
     }
+    // 来源筛选（高考/译林/四六级/雅思）
+    if(libSrc!=='all'){
+      const name = String(w.word||'').toLowerCase().trim();
+      let m = (w.tags!=null) ? w.tags : (WORD_TAGS[name]||0);
+      if(FULL_SET.has(name)) m |= 1;
+      const isYL = w.source==='yilin' || YILIN_SET.has(name);
+      if(libSrc==='gk' && !(m&1)) return false;
+      if(libSrc==='cet' && !(m&(2|4))) return false;
+      if(libSrc==='ielts' && !(m&8)) return false;
+      if(libSrc==='yilin' && !isYL) return false;
+    }
     // 类别筛选（精编五类）
     if(libFilter!=='all' && w.category!==libFilter) return false;
     return true;
@@ -844,6 +874,23 @@ function levelTagHTML(w){
   const lv = LEVEL_INFO[w.level];
   return lv ? `<span class="level-tag ${lv.cls}">${w.level==='core'?'高频':w.level==='mid'?'中频':'进阶'}</span>` : '';
 }
+/* 考试来源标签：高考 / 四六级 / 雅思（按 ECDICT tag 位掩码）
+   mask: gk=1, cet4=2, cet6=4, ielts=8；高考3500词库词默认补 gk 位。
+   以小号彩色徽章显示在单词右下角，仿维克多词典词标样式。 */
+function srcTagHTML(w){
+  if(!w || !w.word) return '';
+  const name = String(w.word).toLowerCase().trim();
+  let m = (w.tags!=null) ? w.tags : (WORD_TAGS[name]||0);
+  if(FULL_SET.has(name)) m |= 1;                 // 高考3500词库词始终带"高考"标
+  if(!m) return '';
+  const gk = m & 1, cet = m & (2|4), ielts = m & 8;
+  let h = '<span class="src-tags">';
+  if(gk)    h += '<i class="src-tag st-gk" title="高考词汇">高考</i>';
+  if(cet)   h += '<i class="src-tag st-cet" title="四级/六级词汇">四六级</i>';
+  if(ielts) h += '<i class="src-tag st-ielts" title="雅思词汇">雅思</i>';
+  h += '</span>';
+  return h;
+}
 function drawWordList(){
   const list = filteredWords();
   $('#libResultCount').textContent = `找到 ${list.length} 词`;
@@ -853,7 +900,7 @@ function drawWordList(){
   el.innerHTML = shown.map(w=>{
     return `<div class="word-item" data-id="${w.id}">
       <div class="wi-left">
-        <div class="wi-word-row"><span class="wi-word">${esc(w.word)}</span>${w.pos?`<span class="wi-pos">${esc(w.pos)}</span>`:''}${speakBtnHTML(w.word)}</div>
+        <div class="wi-word-row"><span class="wi-word">${esc(w.word)}</span>${w.pos?`<span class="wi-pos">${esc(w.pos)}</span>`:''}${srcTagHTML(w)}${speakBtnHTML(w.word)}</div>
         <div class="wi-mean">${esc(w.phonetic||'')} ${esc(w.core||'')}</div>
       </div>
       ${levelTagHTML(w)}
@@ -881,7 +928,7 @@ function showWordDetail(id){
   }else{
     // 轻量词详情
     $('#sheetBody').innerHTML = `<div class="study-word-card">
-      <div class="swc-word-row"><span class="swc-word">${esc(w.word)}</span>${speakBtnHTML(w.word)}</div>
+      <div class="swc-word-row"><span class="swc-word">${esc(w.word)}</span>${srcTagHTML(w)}${speakBtnHTML(w.word)}</div>
       <div class="swc-phon">${esc(w.phonetic||'')} ${esc(w.pos||'')}</div>
       <div class="swc-label">释义</div>
       <div class="swc-sense"><span class="s-mean">${esc(w.core||'')}</span></div>
@@ -1289,6 +1336,13 @@ function doImport(){
 function rebuildAllWords(){
   const map = new Map();
   FULL_WORDS.forEach(w=> map.set(w.id, w));
+  const seenNames = new Set(FULL_WORDS.map(w=>String(w.word).toLowerCase()));
+  EXTRA_WORDS.forEach(w=>{
+    const nm = String(w.word).toLowerCase();
+    if(seenNames.has(nm)) return;
+    seenNames.add(nm);
+    map.set(w.id, w);
+  });
   WORDS.forEach(w=> map.set(w.id, Object.assign({level:'core',premium:true}, w)));
   customWords.forEach(w=> map.set(w.id, w));
   ALL_WORDS.length = 0;
@@ -1348,7 +1402,7 @@ function renderQuestion(area, w, mode){
     <div class="rc-kicker">${modeLabel(mode)} · 第 ${revIdx+1}/${revQueue.length} 题</div>`;
   const speak = speakBtnHTML(w.word);
   if(mode==='middle'){
-    html += `<div class="rc-word-row">${speak}<span class="rc-word">${esc(w.word)}</span></div><div class="rc-phon">${esc(w.phonetic)}</div>
+    html += `<div class="rc-word-row">${speak}<span class="rc-word">${esc(w.word)}</span>${srcTagHTML(w)}</div><div class="rc-phon">${esc(w.phonetic)}</div>
       <div class="rc-prompt">看英文，想中文含义 · 点🔊听发音</div>`;
   } else if(mode==='reverse'){
     html += `<div class="rc-word small">${esc(w.core)}</div><div class="rc-prompt">看中文，说出英文单词</div>`;
@@ -1412,7 +1466,7 @@ function answerDetailHTML(w, ok){
   if(d.phonetic) h += `<span class="ad-phon">${esc(d.phonetic)}</span>`;
   const pos = (w.pos||'').trim();
   if(pos) h += `<span class="ad-pos">${esc(pos)}</span>`;
-  h += `</div>`;
+  h += srcTagHTML(w) + `</div>`;
 
   if(ok){
     // 答对：中文意思（主释义 = core 或第一条释义）
@@ -1609,7 +1663,7 @@ function renderDashboard(){
     const m = CATEGORY_META[w.category] || {name:'试卷生词',color:'#ff4d4d'};
     const typeLabel = e.type==='试卷生词' ? '试卷生词' : (e.resolved?'已清':'待清');
     const color = e.type==='试卷生词' ? '#ff4d4d' : m.color;
-    return `<div class="error-item"><div><div class="ei-word">${esc(w.word)}</div><div class="ei-meta">${esc(w.core)} · ${fmtDate(e.time)}</div></div><span class="ei-type" style="background:${color}18;color:${color}">${e.resolved?'已清':typeLabel}</span></div>`;
+    return `<div class="error-item"><div><div class="ei-word">${esc(w.word)} ${srcTagHTML(w)}</div><div class="ei-meta">${esc(w.core)} · ${fmtDate(e.time)}</div></div><span class="ei-type" style="background:${color}18;color:${color}">${e.resolved?'已清':typeLabel}</span></div>`;
   }).join('') : `<div class="empty-state" style="padding:24px">暂无错题，继续保持</div>`;
 }
 

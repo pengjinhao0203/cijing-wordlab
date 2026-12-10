@@ -417,6 +417,22 @@ input::selection,textarea::selection{background:var(--primary);color:#000}
 .rc-answer .ans-mean{font-size:14px;font-weight:700;margin-bottom:8px;color:var(--text)}
 .rc-answer .ans-ex{font-size:11.5px;color:var(--text-2);line-height:1.6;font-style:italic}
 .rc-answer .ans-excn{font-size:11px;color:var(--text-3);margin-top:4px}
+/* ---------- 拼写：语境例句挖空 ---------- */
+.cloze-sentence{
+  font-size:15px;line-height:1.9;color:var(--text);text-align:left;
+  background:rgba(0,230,192,.03);border:1px solid var(--line-2);border-left:3px solid var(--primary);
+  border-radius:6px;padding:13px 14px;margin:6px 0 8px;font-style:italic
+}
+.cloze-blank{
+  display:inline-block;min-width:78px;text-align:center;font-style:normal;font-weight:800;
+  color:var(--primary);letter-spacing:2px;border-bottom:2px solid var(--primary);
+  text-shadow:0 0 10px rgba(0,230,192,.3);padding:0 4px
+}
+.cloze-cn{font-size:11px;color:var(--text-3);line-height:1.6;text-align:left;margin-bottom:10px}
+.cloze-audio{display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 10px}
+.cloze-audio .speak-btn{width:30px;height:30px;font-size:14px}
+.cloze-audio span{font-size:10.5px;color:var(--text-3)}
+.spell-reveal .cloze-filled{font-style:italic;line-height:1.7;margin-top:7px;font-size:11.5px}
 /* ---------- 答后详情卡（答对中文 / 答错全信息） ---------- */
 .ad-card{
   background:var(--bg-2);border:1px solid var(--line);border-radius:8px;

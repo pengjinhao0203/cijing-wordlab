@@ -42,6 +42,65 @@ const fmtDate = ts => new Date(ts).toLocaleDateString('zh-CN',{month:'numeric',d
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function shuffle(a){ const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; }
 
+/* ---------------- 词性补全与释义清洗 ----------------
+   备考站生词过去 pos 为空、core 里混入英文（如 "重拾；收回； reclaim"）。
+   统一在此清洗：给空词性补词性，去掉释义中与词条重复的英文段，
+   避免拼写降级模式"看中文释义拼写"时把英文答案直接泄露出来。 */
+const EXAM_POS_MAP = (function(){
+  const m = Object.create(null);
+  (window.EXAM_VOCAB||[]).forEach(w=>{ if(w && w.word && w.pos) m[String(w.word).toLowerCase()] = w.pos; });
+  return m;
+})();
+function cleanCore(word, core){
+  const name = String(word||'').toLowerCase().trim();
+  const parts = String(core||'').trim().replace(/[；;]+$/,'').split(/[；;]/).map(x=>x.trim()).filter(Boolean);
+  const out = [];
+  parts.forEach(p=>{
+    if(p.replace(/[（）()\s]/g,'').toLowerCase()===name) return;                  // 纯英文段：reclaim
+    const m = p.match(/^[A-Za-z][A-Za-z\-]*[（(]([^）)]+)[）)]$/);
+    if(m){ const zh = m[1].trim(); if(zh) out.push(zh); return; }                 // feed（喂食）→ 喂食
+    out.push(p);
+  });
+  return out.join('；');
+}
+function guessPos(word, core){
+  const w = String(word||'').toLowerCase().trim();
+  if(!w) return '';
+  if(EXAM_POS_MAP[w]) return EXAM_POS_MAP[w];
+  const g = FULL_WORDS.find(x=> x.word && x.word.toLowerCase()===w);
+  if(g && g.pos){
+    const p = String(g.pos).replace(/\./g,'');
+    const map = {n:'n.',v:'v.',vt:'v.',vi:'v.',a:'adj.',adj:'adj.',ad:'adv.',adv:'adv.',prep:'prep.',conj:'conj.',pron:'pron.',art:'art.',num:'num.',int:'int.'};
+    if(map[p]) return map[p];
+  }
+  const c = String(core||'').replace(/[；;，,。\s]/g,'');
+  if(/地$/.test(c)) return 'adv.';
+  if(/的$/.test(c)) return 'adj.';
+  if(/(ly|ward|wise)$/.test(w)) return 'adv.';
+  if(/(tion|sion|ment|ness|ity|ance|ence|ship|ism|ist|age|dom|hood|acy|ency|ics|er|or)$/.test(w)) return 'n.';
+  if(/(ize|ise|ify|fy|ate|en)$/.test(w)) return 'v.';
+  if(/(able|ible|al|ful|less|ous|ive|ish|ic|ical|ern|an|ian|ary|ent|ant|ed|ing|ular|ine)$/.test(w)) return 'adj.';
+  return '';
+}
+function normalizeWord(w){
+  if(!w) return w;
+  if(!w.pos) w.pos = guessPos(w.word, w.core);
+  const c = cleanCore(w.word, w.core);
+  if(c !== w.core) w.core = c;
+  return w;
+}
+// 一次性迁移：清洗旧版本存入的词（空词性 / 释义混入英文），并回写。
+// 放在工具函数之后执行；ALL_WORDS 里存的是同一对象引用，原地修改即可生效。
+(function migrateCustomWords(){
+  let dirty=false;
+  customWords.forEach(w=>{
+    const before = JSON.stringify(w);
+    normalizeWord(w);
+    if(JSON.stringify(w)!==before) dirty=true;
+  });
+  if(dirty){ try{ localStorage.setItem('cijing_custom_words_v1', JSON.stringify(customWords)); }catch(e){} }
+})();
+
 /* ---------------- 发音（SpeechSynthesis） ---------------- */
 let speechVoice = null;
 let speechRate = 0.9;
@@ -297,7 +356,7 @@ function applyRemoteState(payload){
   suppressAutoSync = true;
   try{
     if(payload.state) state = normalize(payload.state);
-    if(Array.isArray(payload.customWords)) customWords = payload.customWords.slice();
+    if(Array.isArray(payload.customWords)) customWords = payload.customWords.map(w=>normalizeWord(w));
     try{ localStorage.setItem('cijing_custom_words_v1', JSON.stringify(customWords)); }catch(e){}
     if(payload.examImported!==undefined) try{ localStorage.setItem('cijing_exam_imported_v1', payload.examImported?'1':'0'); }catch(e){}
     if(Array.isArray(payload.examIds)) try{ localStorage.setItem('cijing_exam_ids_v1', JSON.stringify(payload.examIds)); }catch(e){}
@@ -794,7 +853,7 @@ function drawWordList(){
   el.innerHTML = shown.map(w=>{
     return `<div class="word-item" data-id="${w.id}">
       <div class="wi-left">
-        <div class="wi-word-row"><span class="wi-word">${esc(w.word)}</span>${speakBtnHTML(w.word)}</div>
+        <div class="wi-word-row"><span class="wi-word">${esc(w.word)}</span>${w.pos?`<span class="wi-pos">${esc(w.pos)}</span>`:''}${speakBtnHTML(w.word)}</div>
         <div class="wi-mean">${esc(w.phonetic||'')} ${esc(w.core||'')}</div>
       </div>
       ${levelTagHTML(w)}
@@ -903,8 +962,8 @@ async function fetchPrepData(){
       id: 'pv_'+String(it.id),
       word: it.word,
       phonetic: '',
-      pos: '',
-      core: it.meaning||'',
+      pos: guessPos(it.word, it.meaning||''),
+      core: cleanCore(it.word, it.meaning||''),
       category: 'unfamiliar',
       level: 'core',
       custom: true,
@@ -943,14 +1002,15 @@ async function syncPrepVocab(silent){
       const key = item.word.toLowerCase();
       let w = byWord.get(key);
       if(!w){
-        // 新词 → 作为自定义词入库
+        // 新词 → 作为自定义词入库（补词性 + 清洗释义）
         w = {
-          id: item.id, word: item.word, phonetic: item.phonetic||'', pos:'',
+          id: item.id, word: item.word, phonetic: item.phonetic||'', pos: item.pos||'',
           core: item.core||'', category: item.category||'unfamiliar', level:'core',
           custom:true, premium:false, source: item.source||'备考计划·试卷生词',
           synonyms: item.synonyms||[], forms: item.forms||{},
           reason: item.reason||'', date: item.date||''
         };
+        normalizeWord(w);
         customWords.push(w);
         byWord.set(key, w);
         newIds.push(w.id);
@@ -958,8 +1018,9 @@ async function syncPrepVocab(silent){
       }else{
         // 已存在：更新词本身信息（不重置学习进度）
         let changed=false;
-        const core = item.core||'';
+        const core = cleanCore(item.word, item.core||'');
         if(core && core!==w.core){ w.core=core; changed=true; }
+        if(!w.pos){ const p=guessPos(w.word, w.core); if(p){ w.pos=p; changed=true; } }
         if(item.synonyms && item.synonyms.length && JSON.stringify(item.synonyms)!==JSON.stringify(w.synonyms||[])){ w.synonyms=item.synonyms.slice(); changed=true; }
         if(item.forms && Object.keys(item.forms).length && JSON.stringify(item.forms)!==JSON.stringify(w.forms||{})){ w.forms=Object.assign({},w.forms||{},item.forms); changed=true; }
         if(changed && w.custom) updatedInfo++;
@@ -1202,8 +1263,8 @@ function doImport(){
       id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
       word:word,
       phonetic:'',
-      pos:'',
-      core:meaning,
+      pos: guessPos(word, meaning),
+      core: cleanCore(word, meaning),
       category:'custom',
       level:'mid',
       custom:true,
@@ -1349,6 +1410,8 @@ function answerDetailHTML(w, ok){
   let h = `<div class="ad-card ${ok?'ad-ok':'ad-no'}">`;
   h += `<div class="ad-head">${speak}<span class="ad-word">${esc(w.word)}</span>`;
   if(d.phonetic) h += `<span class="ad-phon">${esc(d.phonetic)}</span>`;
+  const pos = (w.pos||'').trim();
+  if(pos) h += `<span class="ad-pos">${esc(pos)}</span>`;
   h += `</div>`;
 
   if(ok){

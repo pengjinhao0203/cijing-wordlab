@@ -126,14 +126,21 @@
     <!-- ---------- 词库 ---------- -->
     <section class="view" id="view-library">
       <div class="page-head">
-        <h1>高考 3500 词库</h1>
+        <h1>词库 <span style="font-size:12px;color:var(--text-3);font-weight:400">高考 · 译林教材 · 四六级 · 雅思</span></h1>
         <p id="libCount">共 0 词</p>
       </div>
       <div class="search-row">
         <input type="search" id="libSearch" placeholder="搜索单词、释义、音标…" autocomplete="off">
       </div>
+      <div class="filter-chips" id="libSrcFilters">
+        <button class="chip active" data-src="all">全部来源</button>
+        <button class="chip" data-src="gk">高考</button>
+        <button class="chip" data-src="yilin">译林教材</button>
+        <button class="chip" data-src="cet">四六级</button>
+        <button class="chip" data-src="ielts">雅思</button>
+      </div>
       <div class="filter-chips" id="libLevelFilters">
-        <button class="chip active" data-lv="all">全部 3848</button>
+        <button class="chip active" data-lv="all">全部等级</button>
         <button class="chip" data-lv="core">🔥 核心高频</button>
         <button class="chip" data-lv="mid">中频</button>
         <button class="chip" data-lv="basic">基础进阶</button>
@@ -243,6 +250,8 @@
 <script src="data.js"></script>
 <script src="words3500.js"></script>
 <script src="examvocab.js"></script>
+<script src="wordtags.js"></script>
+<script src="extraWords.js"></script>
 <script src="continuation.js"></script>
 <script src="vocabtest.js"></script>
 <script src="vt.js"></script>

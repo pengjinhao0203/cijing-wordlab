@@ -1,7 +1,7 @@
 {
   "app": "cijing-wordlab",
   "ver": 3,
-  "updatedAt": 1796913956027,
+  "updatedAt": 1796913965050,
   "device": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
   "stats": {
     "words": 253,
@@ -2665,17 +2665,17 @@
       "ev138": {
         "seen": true,
         "learned": true,
-        "streak": 0,
-        "intervalIdx": 0,
-        "due": 1796834643094,
-        "lastReview": null,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797000363521,
+        "lastReview": 1796913963521,
         "errorCount": 0,
         "mastery": {
           "formR": 0,
           "formP": 0,
-          "meaningR": 0,
+          "meaningR": 12,
           "meaningP": 0,
-          "useR": 0,
+          "useR": 12,
           "useP": 0
         }
       },
@@ -4320,10 +4320,10 @@
         "total": 3
       },
       "2026-12-10": {
-        "reviews": 15,
+        "reviews": 16,
         "newWords": 17,
-        "correct": 12,
-        "total": 15
+        "correct": 13,
+        "total": 16
       }
     },
     "errors": [
@@ -5154,7 +5154,7 @@
         "wordId": "ev138",
         "time": 1796834643094,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {

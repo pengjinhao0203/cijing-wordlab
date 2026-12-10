@@ -376,6 +376,7 @@ input::selection,textarea::selection{background:var(--primary);color:#000}
 .wi-left{flex:1;min-width:0}
 .wi-word{font-size:15px;font-weight:800;letter-spacing:.5px;color:var(--text)}
 .wi-phon{font-size:10.5px;color:var(--text-3);margin-left:7px;font-weight:400}
+.wi-pos{font-size:10px;color:var(--primary-dim);font-weight:600;white-space:nowrap;flex-shrink:0}
 .wi-mean{font-size:11.5px;color:var(--text-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wi-tag{font-size:9.5px;padding:3px 7px;border-radius:4px;font-weight:700;flex:none;border:1px solid currentColor}
 .wi-arrow{color:var(--text-3);flex:none}
@@ -444,6 +445,7 @@ input::selection,textarea::selection{background:var(--primary);color:#000}
 .ad-head .speak-btn{width:26px;height:26px;font-size:12px;flex-shrink:0}
 .ad-word{font-size:18px;font-weight:800;color:var(--primary);letter-spacing:.5px;word-break:break-word}
 .ad-phon{font-size:11px;color:var(--text-3);margin-left:2px}
+.ad-pos{font-size:11px;color:var(--primary-dim);border:1px solid var(--primary-dim);border-radius:3px;padding:1px 5px;white-space:nowrap;flex-shrink:0}
 .ad-sec{padding:11px 13px;border-bottom:1px dashed var(--line)}
 .ad-sec:last-child{border-bottom:none}
 .ad-sec-t{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--primary-dim);margin-bottom:7px;text-transform:uppercase}

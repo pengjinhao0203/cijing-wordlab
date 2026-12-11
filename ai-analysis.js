@@ -81,9 +81,10 @@
 
   /* ---------- 二、看板学习诊断 ---------- */
   // 输入 data = {avg:[6维], dims, categories:[{name,pct,color}], themes:[{name,score}],
-  //              trend:[7天复习数], learnedTotal, errorCount, streak}
+  //              trend:[7天复习数], learnedTotal, totalWords, errorCount, streak}
   function analyzeDashboard(d){
     if(!d) return null;
+    const totalWords=Number(d.totalWords)||3500;
     const avg=d.avg||[];                 // [formR,formP,meaningR,meaningP,useR,useP]
     const dims=d.dims||[];
     const categories=d.categories||[];
@@ -91,7 +92,7 @@
     const trend=d.trend||[];
     const errorCount=d.errorCount||0;
     const learnedTotal=d.learnedTotal||0;
-    const overall=avg.length?Math.round(avg.reduce((a,b)=>a+b,0)/avg.length):0;
+    const overall=avg.length?Math.round(avg.reduce((a,b)=>(a+(Number(b)||0)),0)/avg.length):0;
 
     // 六维短板排序
     let dimList=dims.map(([k,n],i)=>({name:n,val:avg[i]||0,key:k}));
@@ -99,9 +100,10 @@
     const weakest=dimList.slice(0,2);
     const strongest=dimList.slice(-2).reverse();
 
-    // 接受 vs 产出：诊断"能动用"的能力
-    const recv=(avg[0]+avg[2]+avg[4])/3;   // 三接受维度
-    const prod=(avg[1]+avg[3]+avg[5])/3;   // 三产出维度
+    // 接受 vs 产出：诊断"能动用"的能力（空数据按 0 处理，避免 NaN）
+    const g=i=>Number(avg[i])||0;
+    const recv=(g(0)+g(2)+g(4))/3;   // 三接受维度
+    const prod=(g(1)+g(3)+g(5))/3;   // 三产出维度
     let recProdNote;
     if(recv-prod>18) recProdNote=`「认识但用不出」明显：接受(${Math.round(recv)}) 远高于产出(${Math.round(prod)})，需加强拼写与造句输出训练。`;
     else if(prod-recv>10) recProdNote=`产出强于接受，说明主动回忆训练到位，注意保持输入面的广度。`;
@@ -126,7 +128,7 @@
 
     // 综合等级
     let grade, gradeColor;
-    if(overall>=70){ grade=' mastery 扎实'; gradeColor='#00e6c0'; }
+    if(overall>=70){ grade='扎实掌握'; gradeColor='#00e6c0'; }
     else if(overall>=45){ grade='稳步构建中'; gradeColor='#00d0ff'; }
     else if(overall>=20){ grade='打基础阶段'; gradeColor='#ffb000'; }
     else { grade='待启动 / 数据不足'; gradeColor='#ff4d4d'; }
@@ -150,7 +152,7 @@
         {label:'六维综合',val:overall,color:'#00e6c0'},
         {label:'接受能力',val:Math.round(recv),color:'#00d0ff'},
         {label:'产出能力',val:Math.round(prod),color:'#b06cff'},
-        {label:'已掌握词',val:Math.min(100,Math.round(learnedTotal/3500*100)),color:'#ffb000'}
+        {label:'已掌握词',val:Math.min(100,Math.round(learnedTotal/totalWords*100)),color:'#ffb000'}
       ],
       weakest, strongest, weakCat, weakTheme, momentum, actions };
   }

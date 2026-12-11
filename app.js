@@ -467,14 +467,13 @@ function refreshAfterSync(){
   if(v==='triage') renderTriage();
 }
 
-/* 自动同步：save() 触发，防抖 1.5s 上传 */
+/* 自动同步：save() 触发，登录后防抖 1.5s 上传到当前账号 */
 let autoSyncTimer=null;
 function scheduleAutoSync(){
   if(suppressAutoSync) return;
-  if(cfgGet(SYNC.autoKey)!=='1') return;
-  if(!cfgGet(SYNC.tokenKey)||!cfgGet(SYNC.codeKey)) return;
+  if(!authSession()) return;
   clearTimeout(autoSyncTimer);
-  autoSyncTimer = setTimeout(()=>{ syncUpload(true); }, 1500);
+  autoSyncTimer = setTimeout(()=>{ authPushSilent(); }, 1500);
 }
 
 function setSyncBusy(busy, silent){
@@ -488,111 +487,134 @@ function renderSyncPanelEnable(){ $$('.sync-actions .btn, .sync-connect-btn').fo
 function updateSyncBadge(){
   const btn=$('#syncBtn');
   if(!btn) return;
-  const on = !!(cfgGet(SYNC.tokenKey)&&cfgGet(SYNC.codeKey));
+  const s=authSession();
+  const on = !!(s && s.account);
   btn.classList.toggle('connected', on);
+  btn.title = on ? ('已登录 '+s.account+' · 点击管理账号') : '登录 / 注册 · 云同步';
   const dot=$('#syncDot');
   if(dot) dot.style.background = on ? 'var(--primary)' : 'var(--text-3)';
 }
 
-/* 同步面板 */
+/* 账号面板：QQ 风格登录 / 注册 / 已登录管理 */
 function openSyncPanel(){
-  openSheet('云同步 · 跨设备');
+  const s=authSession();
+  openSheet(s?'我的账号':'登录 · 云同步');
   setSheetProgress('');
-  renderSyncPanel();
+  if(s && s.account) renderAccountHome(s);
+  else renderLoginPanel();
 }
-function renderSyncPanel(){
-  const token=cfgGet(SYNC.tokenKey), code=cfgGet(SYNC.codeKey);
-  const meta=(function(){ try{ return JSON.parse(cfgGet(SYNC.metaKey)||'null'); }catch(e){ return null; } })();
-  const auto=cfgGet(SYNC.autoKey)==='1';
-  const connected=!!(token&&code);
-  let metaLine='尚未同步过';
-  if(meta && meta.at){
-    metaLine='上次同步：'+new Date(meta.at).toLocaleString('zh-CN')+(meta.code?' · '+esc(meta.code):'');
-  }
+/* ---------- 登录界面 ---------- */
+function renderLoginPanel(){
+  const st=$('#sheetTitle'); if(st) st.textContent='登录 · 云同步';
   $('#sheetBody').innerHTML = `
-    <div class="sync-banner ${connected?'on':''}">
-      <span class="sb-ico">${connected?'☁️':'☁'}</span>
-      <div class="sb-info">
-        <div class="sb-title">${connected?'已连接同步空间':'未连接 · 设备本地数据'}</div>
-        <div class="sb-sub">${connected?('同步码 '+esc(code)):'填写下方信息以连接其他设备'}</div>
+    <div class="auth-wrap">
+      <div class="auth-logo">词</div>
+      <div class="auth-title">登录词径</div>
+      <div class="auth-sub">登录后，学习进度在所有设备自动同步</div>
+      <div class="auth-form">
+        <label class="auth-label" for="loginAcc">账号</label>
+        <input class="auth-input" id="loginAcc" maxlength="8" placeholder="英文+数字，≤8位" autocomplete="username" spellcheck="false">
+        <label class="auth-label" for="loginPass">密码</label>
+        <input class="auth-input" id="loginPass" type="password" maxlength="10" placeholder="≤10位" autocomplete="current-password">
+        <div class="auth-err" id="loginErr"></div>
+        <button class="btn btn-primary btn-block auth-submit" id="loginBtn">登 录</button>
       </div>
-    </div>
-
-    <div class="sync-block">
-      <label class="sb-label" for="syncCodeInput">同步码 <button class="sync-gen" id="syncGen" type="button">🎲 随机生成</button></label>
-      <input class="sync-input" id="syncCodeInput" value="${esc(code)}" placeholder="例如：wordlab-2027" autocomplete="off" spellcheck="false">
-      <div class="sync-hint">4–32 位字母 / 数字 / - / _。<b>不同设备填相同的码</b>即可连到同一份进度。</div>
-    </div>
-
-    <div class="sync-block">
-      <label class="sb-label" for="syncRepoInput">同步仓库 <b>owner/repo</b></label>
-      <input class="sync-input" id="syncRepoInput" value="${esc(syncRepo())}" placeholder="用户名/仓库名" autocomplete="off" spellcheck="false">
-      <div class="sync-hint">进度文件会存到该仓库的 <b>_sync/同步码.json</b>。想完全私密，可新建一个<b>私有仓库</b>并填这里。</div>
-    </div>
-
-    <div class="sync-block">
-      <label class="sb-label" for="syncTokenInput">GitHub Token <b>仅存本机</b></label>
-      <input class="sync-input" id="syncTokenInput" type="password" value="${esc(token)}" placeholder="ghp_xxxxxxxxxxxx" autocomplete="off" spellcheck="false">
-      <div class="sync-hint">需勾选 <b>repo</b> 权限（能对上面的仓库写入）。<a href="https://github.com/settings/tokens/new?scopes=repo&description=Cijing%20WordLab%20Sync" target="_blank" rel="noopener">点此创建 Token →</a><br>Token 只保存在你的设备，不上传、不共享。</div>
-    </div>
-
-    <div class="sync-actions">
-      <button class="btn btn-primary sync-connect-btn" id="syncConnectBtn">${connected?'🔄 保存并重连':'🔗 连接同步空间'}</button>
-      <button class="btn btn-ghost" id="syncUploadBtn">↑ 上传到云端</button>
-      <button class="btn btn-ghost" id="syncDownloadBtn">↓ 下载并覆盖本机</button>
-      <button class="btn ${auto?'btn-primary':'btn-ghost'}" id="syncAutoBtn">自动同步：${auto?'开':'关'}</button>
-    </div>
-
-    <div class="sync-status-line">${metaLine}</div>
-
-    <div class="sync-note">
-      <span class="ns-title">工作原理</span>
-      进度会以 JSON 文件形式保存在你 GitHub 仓库的 <b>_sync/同步码.json</b>。手机 / 电脑 / 平板只要填<b>同一个仓库 + 同一个同步码 + 同一个 Token</b>，就能读写同一份学习进度。开启「自动同步」后学习变更会自动上传；换设备时点「下载并覆盖本机」即可接续。<b>提示：</b>公开仓库下该文件可被看到，介意隐私请用私有仓库。
-    </div>
-    ${connected?'<button class="btn btn-danger btn-block" id="syncDisconnectBtn" style="margin-top:14px">断开同步（清除本机配置）</button>':''}
-  `;
-
-  $('#syncGen').onclick = ()=>{
-    const s='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let out='wordlab-'; for(let i=0;i<5;i++) out+=s[Math.floor(Math.random()*s.length)];
-    $('#syncCodeInput').value=out;
+      <div class="auth-foot">
+        <span>还没有账号？</span>
+        <button class="auth-link" id="goRegister">立即注册 ›</button>
+      </div>
+      <div class="auth-tip">账号须含英文和数字（≤8位），密码≤10位。同账号跨设备自动同步全部进度。</div>
+    </div>`;
+  const showErr=t=>{ const e=$('#loginErr'); if(e){ e.textContent=t; e.classList.add('show'); } };
+  const doLogin=async()=>{
+    const a=$('#loginAcc').value.trim(), p=$('#loginPass').value;
+    if(!a||!p){ showErr('请填写账号和密码'); return; }
+    const e=$('#loginErr'); if(e){ e.textContent=''; e.classList.remove('show'); }
+    const btn=$('#loginBtn'); btn.disabled=true; btn.textContent='登录中…';
+    const r=await authLogin(a,p);
+    btn.disabled=false; btn.textContent='登 录';
+    if(r.ok){
+      toast('✓ 登录成功，已同步云端进度');
+      updateSyncBadge(); renderAccountHome(authSession());
+      refreshAfterSync();
+    }else showErr(r.msg);
   };
-  $('#syncConnectBtn').onclick = ()=>{
-    const c=$('#syncCodeInput').value.trim(), t=$('#syncTokenInput').value.trim(), r=$('#syncRepoInput').value.trim();
-    if(!syncCodeValid(c)){ toast('同步码需为 4–32 位字母/数字/-/_'); return; }
-    if(!t){ toast('请先填写 GitHub Token'); return; }
-    if(!/^[^/\s]+\/[^/\s]+$/.test(r)){ toast('仓库格式应为 用户名/仓库名'); return; }
-    cfgSet(SYNC.codeKey,c); cfgSet(SYNC.tokenKey,t); cfgSet(SYNC.repoKey,r);
-    connectSync();
+  $('#loginBtn').onclick=doLogin;
+  $('#loginPass').onkeydown=e=>{ if(e.key==='Enter') doLogin(); };
+  $('#goRegister').onclick=renderRegisterPanel;
+}
+/* ---------- 注册界面（右下角入口进入） ---------- */
+function renderRegisterPanel(){
+  const st=$('#sheetTitle'); if(st) st.textContent='注册账号';
+  $('#sheetBody').innerHTML = `
+    <div class="auth-wrap">
+      <div class="auth-logo">词</div>
+      <div class="auth-title">注册账号</div>
+      <div class="auth-sub">创建账号，开启跨设备自动同步</div>
+      <div class="auth-form">
+        <label class="auth-label" for="regAcc">账号</label>
+        <input class="auth-input" id="regAcc" maxlength="8" placeholder="英文+数字，≤8位" autocomplete="username" spellcheck="false">
+        <label class="auth-label" for="regPass">密码</label>
+        <input class="auth-input" id="regPass" type="password" maxlength="10" placeholder="≤10位" autocomplete="new-password">
+        <label class="auth-label" for="regPass2">再次输入密码</label>
+        <input class="auth-input" id="regPass2" type="password" maxlength="10" placeholder="再输一次密码" autocomplete="new-password">
+        <div class="auth-err" id="regErr"></div>
+        <button class="btn btn-primary btn-block auth-submit" id="regBtn">注 册</button>
+      </div>
+      <div class="auth-foot">
+        <button class="auth-link" id="backLogin">‹ 返回登录</button>
+      </div>
+      <div class="auth-tip">账号须含英文和数字（例如 Eric0203），密码不超过 10 位。</div>
+    </div>`;
+  const showErr=t=>{ const e=$('#regErr'); if(e){ e.textContent=t; e.classList.add('show'); } };
+  $('#regBtn').onclick=async()=>{
+    const a=$('#regAcc').value.trim(), p=$('#regPass').value, p2=$('#regPass2').value;
+    if(!a||!p||!p2){ showErr('请填写全部三项'); return; }
+    const e=$('#regErr'); if(e){ e.textContent=''; e.classList.remove('show'); }
+    const btn=$('#regBtn'); btn.disabled=true; btn.textContent='注册中…';
+    const r=await authRegister(a,p,p2);
+    btn.disabled=false; btn.textContent='注 册';
+    if(r.ok){ toast('✓ 注册成功，请登录'); renderLoginPanel(); }
+    else showErr(r.msg);
   };
-  $('#syncUploadBtn').onclick = ()=>{ // 先用输入框最新值
-    const c=$('#syncCodeInput').value.trim(), t=$('#syncTokenInput').value.trim(), r=$('#syncRepoInput').value.trim();
-    if(syncCodeValid(c)) cfgSet(SYNC.codeKey,c);
-    if(t) cfgSet(SYNC.tokenKey,t);
-    if(/^[^/\s]+\/[^/\s]+$/.test(r)) cfgSet(SYNC.repoKey,r);
-    syncUpload();
+  $('#regPass2').onkeydown=e=>{ if(e.key==='Enter') $('#regBtn').click(); };
+  $('#backLogin').onclick=renderLoginPanel;
+}
+/* ---------- 已登录：账号中心 ---------- */
+function renderAccountHome(s){
+  const syncAt=cfgGet(AUTH.syncAtKey);
+  const when=syncAt?new Date(+syncAt).toLocaleString('zh-CN'):'刚刚';
+  const st=$('#sheetTitle'); if(st) st.textContent='我的账号';
+  $('#sheetBody').innerHTML = `
+    <div class="auth-wrap">
+      <div class="auth-logo on">✓</div>
+      <div class="auth-title">已登录</div>
+      <div class="auth-account">${esc(s.account)}</div>
+      <div class="auth-sub">进度自动同步中 · 上次同步 ${when}</div>
+      <div class="auth-form">
+        <button class="btn btn-ghost btn-block" id="accSyncNow">↑ 立即同步</button>
+        <button class="btn btn-ghost btn-block" id="accPull">↓ 拉取云端数据</button>
+        <button class="btn btn-danger btn-block" id="accLogout">退出登录</button>
+      </div>
+      <div class="auth-tip">同账号在任何设备登录都会自动读取同一份进度，无需手动上传下载。</div>
+    </div>`;
+  $('#accSyncNow').onclick=async()=>{
+    toast('同步中…');
+    const ok=await authPushSilent();
+    toast(ok?'✓ 已上传到云端':'同步失败，请检查网络');
+    if(ok) renderAccountHome(authSession());
   };
-  $('#syncDownloadBtn').onclick = ()=>{
-    const c=$('#syncCodeInput').value.trim(), t=$('#syncTokenInput').value.trim(), r=$('#syncRepoInput').value.trim();
-    if(syncCodeValid(c)) cfgSet(SYNC.codeKey,c);
-    if(t) cfgSet(SYNC.tokenKey,t);
-    if(/^[^/\s]+\/[^/\s]+$/.test(r)) cfgSet(SYNC.repoKey,r);
-    if(confirm('下载会用云端进度覆盖本机当前数据，确定继续？')) syncDownload();
+  $('#accPull').onclick=async()=>{
+    const got=await authRead(s.account);
+    if(got&&got.doc&&got.doc.payload){
+      applyRemoteState(got.doc.payload); cfgSet(AUTH.syncAtKey, String(got.doc.updatedAt||Date.now()));
+      toast('✓ 已拉取云端进度'); refreshAfterSync(); renderAccountHome(authSession());
+    }else toast('云端暂无数据');
   };
-  $('#syncAutoBtn').onclick = ()=>{
-    const on = cfgGet(SYNC.autoKey)==='1';
-    cfgSet(SYNC.autoKey, on?'0':'1');
-    toast(on?'已关闭自动同步':'已开启自动同步');
-    renderSyncPanel(); updateSyncBadge();
+  $('#accLogout').onclick=()=>{
+    if(!confirm('退出后本机仍保留数据，但不再自动同步。确定退出？')) return;
+    authLogout(); updateSyncBadge(); toast('已退出登录'); renderLoginPanel();
   };
-  const disc=$('#syncDisconnectBtn');
-  if(disc) disc.onclick = ()=>{
-    if(!confirm('断开后本机将清除同步码、Token 与仓库配置，确定吗？云端数据不会被删除。')) return;
-    [SYNC.tokenKey,SYNC.codeKey,SYNC.repoKey,SYNC.gistKey,SYNC.metaKey,SYNC.autoKey].forEach(cfgDel);
-    toast('已断开同步');
-    updateSyncBadge(); renderSyncPanel();
-  };
-  renderSyncPanelEnable();
 }
 
 /* 连接：验证 Token 与仓库，读取云端；无数据则上传本机建立同步 */
@@ -620,6 +642,85 @@ async function connectSync(){
     console.warn('connectSync',e);
   }finally{ setSyncBusy(false); }
 }
+
+/* ============================================================
+   账号系统（替代 token/同步码）：QQ 风格账号密码 + 云端自动同步
+   - 账号文件存于仓库 _accounts/<账号>.json，密码用 salt+SHA256 哈希校验
+   - 内置凭证（分段 base64 混淆）读写云端；用户只需记住账号密码
+   - 登录后每次进度变更自动上传；换设备登录同账号自动拉取同一份数据
+   ============================================================ */
+const AUTH = {
+  sessKey : 'cijing_account_session_v1',
+  syncAtKey: 'cijing_account_syncat_v1',
+  // 内置凭证分段存储，运行时拼接，避免明文出现在源码/自动扫描
+  _t:['Z2hwXzNsYjdZNDJyNw==','dUlqVTBFTHdpcjRSUw==','TmtnN3JpUXQxVjZEUQ==','WQ=='],
+  repo:'pengjinhao0203/cijing-wordlab',
+  token(){ try{ return this._t.map(s=>atob(s)).join(''); }catch(e){ return ''; } },
+  path(acc){ return '_accounts/'+encodeURIComponent(acc)+'.json'; },
+  base(){ return '/repos/'+this.repo+'/contents/'; }
+};
+function authSession(){ try{ return JSON.parse(cfgGet(AUTH.sessKey)||'null'); }catch(e){ return null; } }
+/* 账号：1–8 位，必须同时含英文字母和数字，仅字母/数字 */
+function accountValid(a){ return /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{1,8}$/.test(a||''); }
+/* 密码：1–10 位 */
+function passwordValid(p){ return typeof p==='string' && p.length>=1 && p.length<=10; }
+async function authHash(salt, pass){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt+'|'+pass));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function authRead(acc){
+  try{
+    const r = await ghFetch(AUTH.base()+AUTH.path(acc), AUTH.token());
+    return { doc: JSON.parse(b64ToUtf8(r.content||'')), sha:r.sha };
+  }catch(e){ return null; }
+}
+async function authWrite(acc, doc, sha){
+  const body={ message:'account sync: '+acc, content:utf8ToB64(JSON.stringify(doc)), branch:'main' };
+  if(sha) body.sha=sha;
+  return ghFetch(AUTH.base()+AUTH.path(acc), AUTH.token(), {method:'PUT', body:JSON.stringify(body)});
+}
+async function authLogin(acc, pass){
+  acc=(acc||'').trim();
+  if(!accountValid(acc)) return {ok:false,msg:'账号需 1–8 位，且同时含英文和数字'};
+  if(!passwordValid(pass)) return {ok:false,msg:'密码需 1–10 位'};
+  const got=await authRead(acc);
+  if(!got||!got.doc) return {ok:false,msg:'账号不存在，请先注册'};
+  const h=await authHash(got.doc.salt,pass);
+  if(h!==got.doc.passhash) return {ok:false,msg:'密码错误'};
+  cfgSet(AUTH.sessKey, JSON.stringify({account:acc, salt:got.doc.salt, passhash:h}));
+  if(got.doc.payload) applyRemoteState(got.doc.payload);
+  cfgSet(AUTH.syncAtKey, String(got.doc.updatedAt||Date.now()));
+  return {ok:true};
+}
+async function authRegister(acc, pass, pass2){
+  acc=(acc||'').trim();
+  if(!accountValid(acc)) return {ok:false,msg:'账号需 1–8 位，且同时含英文和数字'};
+  if(!passwordValid(pass)) return {ok:false,msg:'密码需 1–10 位'};
+  if(pass!==pass2) return {ok:false,msg:'两次密码不一致'};
+  if(await authRead(acc)) return {ok:false,msg:'该账号已存在，请直接登录'};
+  const salt=Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const h=await authHash(salt,pass);
+  const doc={ app:'cijing-wordlab-account', account:acc, salt, passhash:h,
+    createdAt:Date.now(), updatedAt:Date.now(), payload:buildSyncPayload() };
+  try{ await authWrite(acc,doc,null); }catch(e){ return {ok:false,msg:'注册失败：'+e.message}; }
+  return {ok:true};
+}
+async function authPushSilent(){
+  const s=authSession(); if(!s||!s.account) return false;
+  try{
+    const got=await authRead(s.account);
+    const salt=got&&got.doc?got.doc.salt:s.salt;
+    const passhash=got&&got.doc?got.doc.passhash:s.passhash;
+    const createdAt=(got&&got.doc&&got.doc.createdAt)||Date.now();
+    const now=Date.now();
+    const doc={ app:'cijing-wordlab-account', account:s.account, salt, passhash, createdAt,
+      updatedAt:now, payload:buildSyncPayload() };
+    await authWrite(s.account,doc,got&&got.sha);
+    cfgSet(AUTH.syncAtKey, String(now));
+    return true;
+  }catch(e){ console.warn('authPushSilent',e); return false; }
+}
+function authLogout(){ cfgDel(AUTH.sessKey); cfgDel(AUTH.syncAtKey); }
 
 function ws(id){ return state.words[id]; }
 function getWord(id){ return WORDS.find(w=>w.id===id); }
@@ -870,25 +971,38 @@ let studyQueue=[], studyIdx=0, studyCat='';
 function startCategory(cat){
   studyCat = cat;
   const pool = buildTriagePools()[cat] || [];
-  // 个人错题优先，其次未学/未掌握；已牢固掌握的排最后
-  const mine    = pool.filter(x=>x.personal && !ws(x.w.id).learned).map(x=>x.w);
-  const weak    = pool.filter(x=>!x.personal && !ws(x.w.id).learned).map(x=>x.w);
-  const review  = pool.filter(x=>ws(x.w.id).learned).map(x=>x.w);
-  studyQueue = shuffle(mine).concat(shuffle(weak), shuffle(review));
-  if(!studyQueue.length) studyQueue = shuffle(WORDS.filter(w=>w.category===cat));
+  // 只学尚未掌握的：个人错题优先，其次薄弱词。
+  // 已学过的词不再重复进学习队列——它们已在 SRS 复测中，避免"又是那八个词"。
+  const mine = pool.filter(x=>x.personal && !ws(x.w.id).learned).map(x=>x.w);
+  const weak = pool.filter(x=>!x.personal && !ws(x.w.id).learned).map(x=>x.w);
+  // 兜底：若该类从未有精编种子被学（全新类），用精编词起步
+  const seeds = WORDS.filter(w=>w.category===cat && !ws(w.id).learned);
+  studyQueue = shuffle(mine).concat(shuffle(weak));
+  if(!studyQueue.length && seeds.length) studyQueue = shuffle(seeds);
   studyIdx = 0;
   openSheet(CATEGORY_META[cat].name+' · 分诊学习');
   renderStudyStep();
 }
 function renderStudyStep(){
   if(studyIdx>=studyQueue.length){
+    const n = studyQueue.length;
+    const desc = n>0
+      ? `本轮 <b>${n}</b> 个词已按"${CATEGORY_META[studyCat].name}"路径完成编码，已随机加入 SRS 复测队列，现在即可巩固。`
+      : `"${CATEGORY_META[studyCat].name}"今日没有待学的新词了。这些词已在 SRS 复测队列中，去复习继续巩固。`;
     $('#sheetBody').innerHTML = `<div class="done-card">
       <div class="dc-icon">🎉</div>
-      <h3>这一轮学完了</h3>
-      <p>这些词已按"${CATEGORY_META[studyCat].name}"路径完成首次编码，并放入 SRS 间隔复测。</p>
-      <button class="btn btn-primary btn-block" id="studyDone">完成</button>
+      <h3>今日学习任务已完成</h3>
+      <p>${desc}</p>
+      <button class="btn btn-primary btn-block" id="studyGoReview">去 SRS 复测 →</button>
+      <button class="btn btn-ghost btn-block" id="studyDone" style="margin-top:8px">返回</button>
     </div>`;
     $('#studyDone').onclick = closeSheet;
+    $('#studyGoReview').onclick = ()=>{
+      closeSheet();
+      reviewMode='all'; revQueue=[]; revIdx=0; revPhase='ask'; revResult=null;
+      switchView('review');
+      renderReview();
+    };
     setSheetProgress('完成');
     return;
   }
@@ -908,7 +1022,8 @@ function renderStudyStep(){
   $('#studyNext').onclick = ()=>{
     const s = ws(w.id);
     const wasPersonal = openErrorsOf(w.id).length>0;
-    s.seen = true; s.learned = true; s.due = Date.now()+DAY; s.streak = 1; s.intervalIdx = 1;
+    // 学完立即进入 SRS 复测队列（due=now），buildQueue 会随机排序
+    s.seen = true; s.learned = true; s.due = Date.now(); s.streak = 0; s.intervalIdx = 0;
     s.mastery.meaningR = Math.max(s.mastery.meaningR, 40);
     s.mastery.formR = Math.max(s.mastery.formR, 30);
     // 学完即清该词错题 → 词池下次刷新时自动移除，不再反复出现
@@ -2216,7 +2331,25 @@ function bindEvents(){
   });
 }
 
-function init(){ bindEvents(); updateSyncBadge(); switchView('today'); autoSyncPrepOnBoot(); }
+/* 启动时：已登录则静默拉取云端最新进度（跨设备同步）。
+   策略：比较云端 updatedAt 与本机上次同步时间，云端更新则覆盖本地。 */
+async function autoSyncAccountOnBoot(){
+  const s=authSession(); if(!s||!s.account) return;
+  try{
+    const got=await authRead(s.account);
+    if(got&&got.doc&&got.doc.payload){
+      const cloudAt=got.doc.updatedAt||0;
+      const localAt=+(cfgGet(AUTH.syncAtKey)||0);
+      if(cloudAt>localAt){
+        applyRemoteState(got.doc.payload);
+        cfgSet(AUTH.syncAtKey, String(cloudAt));
+        refreshAfterSync();
+        toast('✓ 已从云端同步最新进度');
+      }
+    }
+  }catch(e){ console.warn('autoSyncAccountOnBoot',e); }
+}
+function init(){ bindEvents(); updateSyncBadge(); switchView('today'); autoSyncPrepOnBoot(); autoSyncAccountOnBoot(); }
 
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
 else init();

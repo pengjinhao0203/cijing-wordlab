@@ -683,17 +683,94 @@ function speakContinuation(btn){
 }
 
 /* ============================================================
-   分诊学习
+   分诊学习 —— 动态词池
+   ------------------------------------------------------------
+   词表不再固定为 38 个精编词，而是每天依据个人错题动态生成：
+     ① 错题本(state.errors)中未解决的词 —— 最高优先、每天刷新
+     ② 有错误记录 / 掌握度薄弱的相关词
+     ③ 精编词作为每类的教学种子兜底
+   每个词自动归入五类卡点之一，按「个人相关度」排序。
    ============================================================ */
+
+/* 词的六维掌握度均值 */
+function masteryAvg(w){
+  const m = (ws(w.id)||{}).mastery || {};
+  const ks = ['formR','formP','meaningR','meaningP','useR','useP'];
+  return Math.round(ks.reduce((a,k)=>a+(m[k]||0),0)/ks.length);
+}
+/* 该词在错题本里的未解决记录（可带类型） */
+function openErrorsOf(id){
+  return state.errors.filter(e=>e.wordId===id && !e.resolved);
+}
+/* 把任意词自动归入五类卡点之一。精编词沿用人工分类；其余按词形/义项/词性特征推断。 */
+function inferTriageCategory(w){
+  if(w.category && CATEGORY_META[w.category]) return w.category;   // 精编种子：保留原分类
+  const name = String(w.word||'');
+  // 易混：词名含 "/" 或 " vs "（如 quite / quiet）
+  if(/[\/／]/.test(name) || /\bvs\b/i.test(name)) return 'confuse';
+  const d = buildWordDetail(w);
+  // 变形：有词根词缀 / 词形变化 / 同根词族
+  if(d.forms.length) return 'morph';
+  // 一词多义：合并后有 ≥2 个义项
+  if(d.senses.length>=2) return 'poly';
+  // 熟词生义：极高频短词（常见形式却用错）
+  if((w.level==='core') && name.replace(/[^a-z]/gi,'').length<=6) return 'unfamiliar';
+  // 其余归为完全不认识
+  return 'new';
+}
+/* 构建五类动态词池：每个词带 {w, personal, score} */
+function buildTriagePools(){
+  const pools = {new:[],morph:[],poly:[],unfamiliar:[],confuse:[]};
+  const seen = new Set();
+  const add = (w, personal)=>{
+    if(!w || !w.id || seen.has(w.id)) return;
+    seen.add(w.id);
+    const cat = inferTriageCategory(w);
+    const es = openErrorsOf(w.id);
+    const s = ws(w.id)||{};
+    // 个人相关度：未解决错题越多分越高；今日新增加权；错误次数、低掌握度加权
+    let score = es.length*100 + (s.errorCount||0)*8 + (100-masteryAvg(w))*0.5;
+    if(es.some(e=>new Date(e.time).toISOString().slice(0,10)===todayKey())) score += 40;
+    pools[cat].push({ w, personal: personal || es.length>0, score });
+  };
+  // ① 错题本未解决词（含备考站生词），最新在前
+  state.errors.slice().sort((a,b)=>b.time-a.time).forEach(e=>{ if(!e.resolved) add(getAnyWord(e.wordId), true); });
+  // ② 有错误记录或见过但未掌握的词（覆盖全量词库）
+  ALL_WORDS.forEach(w=>{
+    const st = ws(w.id); if(!st) return;
+    if((st.errorCount||0)>0 || (st.seen && !st.learned)) add(w, false);
+  });
+  // ③ 精编种子兜底：保证每类都有可学的示范词
+  WORDS.forEach(w=> add(w, false));
+  // 按个人相关度降序；同类内精编种子沉底
+  Object.keys(pools).forEach(k=>{
+    pools[k].sort((a,b)=>{
+      if(a.personal!==b.personal) return a.personal? -1:1;
+      return b.score-a.score;
+    });
+  });
+  return pools;
+}
+/* 今日新增错题数（用于"每天刷新"提示） */
+function todayNewErrors(){
+  const t = todayKey();
+  return state.errors.filter(e=>!e.resolved && new Date(e.time).toISOString().slice(0,10)===t).length;
+}
 function renderTriage(){
+  const pools = buildTriagePools();
+  const fresh = todayNewErrors();
+  const dyn = $('#triageDynamic');
+  if(dyn) dyn.innerHTML = `<span class="fresh-dot"></span>词表每天依据你的错题本自动刷新 · 今日新增 <b>${fresh}</b> 个待清错题 · 错题优先排在各类最前`;
   const el = $('#triageList');
   el.innerHTML = Object.entries(CATEGORY_META).map(([key,m])=>{
-    const list = WORDS.filter(w=>w.category===key);
-    const learned = list.filter(w=>ws(w.id).learned).length;
+    const list = pools[key];
+    const mine = list.filter(x=>x.personal).length;
+    const learned = list.filter(x=>ws(x.w.id).learned).length;
+    const mineBadge = mine ? `<span class="tc-personal">你的错题 ${mine}</span>` : '';
     return `<div class="triage-card" style="--tc:${m.color}" data-cat="${key}">
       <div class="triage-top">
         <div class="tc-name"><span class="tc-dot"></span>${m.name}</div>
-        <span class="tc-count">${learned}/${list.length} 已学</span>
+        <span class="tc-badges"><span class="tc-count">${learned}/${list.length} 已学</span>${mineBadge}</span>
       </div>
       <div class="triage-desc">${m.desc}</div>
       <div class="triage-path"><b>路径 ›</b> ${pathBrief(key)}</div>
@@ -716,9 +793,13 @@ function pathBrief(key){
 let studyQueue=[], studyIdx=0, studyCat='';
 function startCategory(cat){
   studyCat = cat;
-  const list = WORDS.filter(w=>w.category===cat);
-  const unlearned = list.filter(w=>!ws(w.id).learned);
-  studyQueue = shuffle(unlearned.length?unlearned:list);
+  const pool = buildTriagePools()[cat] || [];
+  // 个人错题优先，其次未学/未掌握；已牢固掌握的排最后
+  const mine    = pool.filter(x=>x.personal && !ws(x.w.id).learned).map(x=>x.w);
+  const weak    = pool.filter(x=>!x.personal && !ws(x.w.id).learned).map(x=>x.w);
+  const review  = pool.filter(x=>ws(x.w.id).learned).map(x=>x.w);
+  studyQueue = shuffle(mine).concat(shuffle(weak), shuffle(review));
+  if(!studyQueue.length) studyQueue = shuffle(WORDS.filter(w=>w.category===cat));
   studyIdx = 0;
   openSheet(CATEGORY_META[cat].name+' · 分诊学习');
   renderStudyStep();
@@ -750,9 +831,12 @@ function renderStudyStep(){
     </div>`;
   $('#studyNext').onclick = ()=>{
     const s = ws(w.id);
+    const wasPersonal = openErrorsOf(w.id).length>0;
     s.seen = true; s.learned = true; s.due = Date.now()+DAY; s.streak = 1; s.intervalIdx = 1;
     s.mastery.meaningR = Math.max(s.mastery.meaningR, 40);
     s.mastery.formR = Math.max(s.mastery.formR, 30);
+    // 学完即清该词错题 → 词池下次刷新时自动移除，不再反复出现
+    if(wasPersonal) resolveErrors(w.id);
     todayRec().newWords++;
     save(); studyIdx++; renderStudyStep(); renderToday();
   };
@@ -1372,6 +1456,8 @@ function buildQueue(){
 }
 function drawReviewArea(){
   const area = $('#reviewArea');
+  // 进入下一词：清除上一题的答错红色状态，恢复常态
+  if(area) area.classList.remove('flash-wrong');
   if(revPhase==='done'){
     area.innerHTML = `<div class="done-card">
       <div class="dc-icon">✅</div>
@@ -1584,9 +1670,20 @@ function grade(ok){
     state.errors.unshift({wordId:w.id, time:now, type:'检索失败', resolved:false});
   }
   save();
+  // 答错反馈：卡片变红 + 抖动 + 页面红色闪烁；下一题重绘时自动清除（下一词恢复）
+  const card = $('#reviewArea .review-card');
+  const area = $('#reviewArea');
+  if(!ok){
+    if(card) card.classList.add('rc-wrong');
+    if(area){ area.classList.remove('flash-wrong'); void area.offsetWidth; area.classList.add('flash-wrong'); }
+    const inp = $('#rcInput'); if(inp) inp.classList.add('wrong');
+    if(navigator.vibrate) try{ navigator.vibrate(60); }catch(e){}
+  }
   // 展示答后详情卡：答对显示中文意思，答错显示全部信息
   const slot = $('#answerSlot');
-  if(slot) slot.innerHTML = answerDetailHTML(w, ok);
+  const wrongTip = (!ok && effectiveMode(w)==='spell')
+    ? `<div class="spell-wrong-tip">✗ 拼写有误 · 正确拼写见下方，注意语境中的词形</div>` : '';
+  if(slot) slot.innerHTML = wrongTip + answerDetailHTML(w, ok);
   $('#actionSlot').innerHTML = `<div class="review-actions">
     <button class="btn btn-primary btn-block" id="revNext">下一题 →</button>
   </div>`;

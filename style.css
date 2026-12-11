@@ -418,6 +418,12 @@ input::selection,textarea::selection{background:var(--primary);color:#000}
 .rc-word-row .speak-btn{width:32px;height:32px;font-size:15px}
 .rc-word{font-size:32px;font-weight:800;letter-spacing:1px;word-break:break-word;color:var(--primary);text-shadow:0 0 16px rgba(0,230,192,.4)}
 .rc-word.small{font-size:23px}
+.rc-posline{min-height:20px;display:flex;justify-content:center;align-items:center;margin:8px 0 2px}
+.rc-pos{
+  display:inline-block;font-family:var(--font-mono,monospace);font-size:12px;font-weight:700;
+  letter-spacing:.5px;color:var(--primary);background:rgba(0,230,192,.1);
+  border:1px solid rgba(0,230,192,.32);border-radius:5px;padding:3px 10px
+}
 .rc-phon{font-size:13px;color:var(--text-3);margin-bottom:16px}
 .rc-prompt{font-size:12px;color:var(--text-2);margin-bottom:13px}
 .rc-answer{
@@ -508,6 +514,12 @@ input::selection,textarea::selection{background:var(--primary);color:#000}
   font-size:12px;font-weight:700;color:#ff6b6b;background:rgba(255,77,77,.1);
   border:1px solid rgba(255,77,77,.35);border-radius:6px;padding:8px 11px;animation:fadeIn .2s
 }
+.syn-accept-tip{
+  display:flex;align-items:center;gap:7px;text-align:left;margin-top:10px;
+  font-size:12px;font-weight:700;color:#00e6c0;background:rgba(0,230,192,.09);
+  border:1px solid rgba(0,230,192,.35);border-radius:6px;padding:8px 11px;animation:fadeIn .2s
+}
+.ad-card .ad-chip.syn-hit{color:#00e6c0;border-color:#00e6c0;background:rgba(0,230,192,.12);box-shadow:0 0 8px rgba(0,230,192,.25)}
 .review-actions{display:flex;gap:9px;margin-top:14px}
 .btn{
   flex:1;padding:12px;border-radius:6px;font-size:13px;font-weight:700;

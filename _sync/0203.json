@@ -1,7 +1,7 @@
 {
   "app": "cijing-wordlab",
   "ver": 3,
-  "updatedAt": 1796995821577,
+  "updatedAt": 1796997197863,
   "device": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
   "stats": {
     "words": 253,
@@ -3262,7 +3262,7 @@
         "learned": true,
         "streak": 1,
         "intervalIdx": 1,
-        "due": 1796998458432,
+        "due": 1796997196291,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -3279,7 +3279,7 @@
         "learned": true,
         "streak": 1,
         "intervalIdx": 1,
-        "due": 1796998490852,
+        "due": 1796997196291,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -3347,7 +3347,7 @@
         "learned": true,
         "streak": 1,
         "intervalIdx": 1,
-        "due": 1796998529033,
+        "due": 1796997196291,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -3534,7 +3534,7 @@
         "learned": false,
         "streak": 0,
         "intervalIdx": 0,
-        "due": 1796912284409,
+        "due": 1796997196291,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -6125,7 +6125,13 @@
     ],
     "streak": 3,
     "lastActive": "2026-12-11",
-    "examHistory": []
+    "examHistory": [
+      {
+        "time": 1796997196291,
+        "correct": 2,
+        "total": 2
+      }
+    ]
   },
   "customWords": [
     {

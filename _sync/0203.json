@@ -1,7 +1,7 @@
 {
   "app": "cijing-wordlab",
   "ver": 3,
-  "updatedAt": 1796964831801,
+  "updatedAt": 1796964837723,
   "device": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_3_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.86 Mo",
   "stats": {
     "words": 190,
@@ -795,15 +795,15 @@
       "g2827": {
         "seen": true,
         "learned": true,
-        "streak": 0,
-        "intervalIdx": 0,
-        "due": 1796834643094,
-        "lastReview": null,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797051233314,
+        "lastReview": 1796964833314,
         "errorCount": 0,
         "mastery": {
-          "formR": 0,
+          "formR": 12,
           "formP": 0,
-          "meaningR": 0,
+          "meaningR": 12,
           "meaningP": 0,
           "useR": 0,
           "useP": 0
@@ -1458,17 +1458,17 @@
       "ev030": {
         "seen": true,
         "learned": true,
-        "streak": 0,
-        "intervalIdx": 0,
-        "due": 1796834643094,
-        "lastReview": null,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797051231812,
+        "lastReview": 1796964831812,
         "errorCount": 0,
         "mastery": {
           "formR": 0,
           "formP": 0,
-          "meaningR": 0,
+          "meaningR": 12,
           "meaningP": 0,
-          "useR": 0,
+          "useR": 12,
           "useP": 0
         }
       },
@@ -2903,17 +2903,17 @@
       "ev161": {
         "seen": true,
         "learned": true,
-        "streak": 0,
-        "intervalIdx": 0,
-        "due": 1796834643094,
-        "lastReview": null,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797051236201,
+        "lastReview": 1796964836201,
         "errorCount": 0,
         "mastery": {
           "formR": 0,
           "formP": 0,
-          "meaningR": 0,
+          "meaningR": 12,
           "meaningP": 0,
-          "useR": 0,
+          "useR": 12,
           "useP": 0
         }
       },
@@ -3255,10 +3255,10 @@
         "total": 0
       },
       "2026-12-11": {
-        "reviews": 8,
+        "reviews": 11,
         "newWords": 0,
-        "correct": 7,
-        "total": 8
+        "correct": 10,
+        "total": 11
       }
     },
     "errors": [
@@ -3328,7 +3328,7 @@
         "wordId": "g2827",
         "time": 1796834643094,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -3475,7 +3475,7 @@
         "wordId": "ev161",
         "time": 1796834643094,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4392,7 +4392,7 @@
         "wordId": "ev030",
         "time": 1796834643094,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {

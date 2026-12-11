@@ -728,6 +728,130 @@ async function authPushSilent(){
 }
 function authLogout(){ cfgDel(AUTH.sessKey); cfgDel(AUTH.syncAtKey); }
 
+/* ============================================================
+   Bug 反馈留言箱
+   - 所有留言集中存于仓库 _feedback/bugs.json 单一文件
+   - 复用内置凭证读写，用户无需任何配置、无需登录即可反馈
+   - 提交：读取(带sha) → 追加 → 写回；列表：只读展示全部留言
+   ============================================================ */
+let fbType='bug';
+let fbMsgs=[]; // 当前已加载的留言列表（云端，时间倒序）
+function fbUrl(){ return AUTH.base()+'_feedback/bugs.json'; }
+async function fbRead(){
+  try{
+    const r = await ghFetch(fbUrl(), AUTH.token());
+    const doc = JSON.parse(b64ToUtf8(r.content||''));
+    return { doc, sha:r.sha };
+  }catch(e){
+    // 404 = 文件尚未建立，视为空留言箱
+    if(/不存在|404/.test(e.message)) return { doc:{ app:'cijing-wordlab-feedback', messages:[] }, sha:null };
+    throw e;
+  }
+}
+async function fbSubmit(text, type){
+  const t = (text||'').trim();
+  if(!t) return {ok:false,msg:'请先填写反馈内容'};
+  if(t.length>500) return {ok:false,msg:'反馈内容请控制在 500 字以内'};
+  let got;
+  try{ got = await fbRead(); }catch(e){ return {ok:false,msg:'读取留言箱失败：'+e.message}; }
+  const doc = (got.doc && Array.isArray(got.doc.messages))
+    ? got.doc : { app:'cijing-wordlab-feedback', messages:[] };
+  doc.messages = doc.messages || [];
+  doc.messages.push({
+    id: Date.now()+'-'+Math.random().toString(36).slice(2,7),
+    type: type||'bug',
+    text: t,
+    time: Date.now()
+  });
+  doc.updatedAt = Date.now();
+  const body={ message:'feedback: add message', content:utf8ToB64(JSON.stringify(doc)), branch:'main' };
+  if(got.sha) body.sha=got.sha;
+  try{
+    await ghFetch(fbUrl(), AUTH.token(), {method:'PUT', body:JSON.stringify(body)});
+  }catch(e){ return {ok:false,msg:'提交失败：'+e.message}; }
+  await fbLoad();
+  return {ok:true};
+}
+function fbTimeFmt(ts){
+  try{
+    const d=new Date(ts);
+    return d.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  }catch(e){ return ''; }
+}
+function fbListHTML(list){
+  if(!list || !list.length) return `<div class="fb-empty">还没有留言。遇到 Bug 或有建议，欢迎第一条反馈 🐛</div>`;
+  return list.map(m=>{
+    const tp = FB_TYPES[m.type] || FB_TYPES.other;
+    return `<div class="fb-item">
+      <div class="fb-item-top">
+        <span class="fb-badge fb-${esc(m.type||'other')}">${tp.ico} ${tp.label}</span>
+        <time>${fbTimeFmt(m.time)}</time>
+      </div>
+      <div class="fb-item-text">${esc(m.text||'')}</div>
+    </div>`;
+  }).join('');
+}
+const FB_TYPES = {
+  bug:     {ico:'🐛', label:'Bug'},
+  suggest: {ico:'💡', label:'建议'},
+  other:   {ico:'💬', label:'其他'}
+};
+
+function openFeedbackPanel(){
+  openSheet('Bug 反馈 · 留言箱');
+  fbType='bug'; fbMsgs=[];
+  renderFeedbackPanel();
+  fbLoad().then(()=>renderFeedbackPanel());
+}
+async function fbLoad(){
+  try{
+    const r = await ghFetch(fbUrl(), AUTH.token());
+    const doc = JSON.parse(b64ToUtf8(r.content||''));
+    fbMsgs = Array.isArray(doc.messages) ? doc.messages.slice().reverse() : [];
+  }catch(e){
+    fbMsgs = [];
+  }
+}
+function renderFeedbackPanel(){
+  const listHTML = fbListHTML(fbMsgs);
+  $('#sheetBody').innerHTML = `
+    <div class="fb-notice">
+      <span class="fb-ico">📮</span>
+      <div><b>留言箱</b><p>你的反馈会汇总到云端，所有人的留言都集中显示在这里。无需登录即可提交。</p></div>
+    </div>
+    <div class="fb-form">
+      <div class="fb-type-row">
+        ${Object.entries(FB_TYPES).map(([k,v])=>`<button class="fb-type ${fbType===k?'on':''}" data-fbtype="${k}">${v.ico} ${v.label}</button>`).join('')}
+      </div>
+      <textarea class="fb-input" id="fbInput" maxlength="500" placeholder="描述你遇到的问题或建议，例如：在某个页面点某按钮没反应…"></textarea>
+      <div class="fb-form-foot">
+        <span class="fb-count" id="fbCount">0 / 500</span>
+        <button class="btn btn-primary" id="fbSubmit">提交反馈</button>
+      </div>
+    </div>
+    <div class="fb-list-head">
+      <b>全部留言 <span class="fb-total">${fbMsgs.length}</span></b>
+      <button class="fb-refresh" id="fbRefresh" title="刷新">↻ 刷新</button>
+    </div>
+    <div class="fb-list" id="fbList">${listHTML}</div>
+  `;
+  $$('.fb-type', $('#sheetBody')).forEach(b=> b.onclick=()=>{ fbType=b.dataset.fbtype; $$('.fb-type',$('#sheetBody')).forEach(x=>x.classList.toggle('on',x===b)); });
+  const inp=$('#fbInput');
+  if(inp) inp.oninput=()=>{ $('#fbCount').textContent=(inp.value||'').length+' / 500'; };
+  $('#fbRefresh').onclick=async()=>{ toast('刷新中…'); await fbLoad(); renderFeedbackPanel(); };
+  $('#fbSubmit').onclick=async()=>{
+    const btn=$('#fbSubmit');
+    const val=inp.value;
+    if(!val.trim()){ toast('请先填写反馈内容'); return; }
+    btn.disabled=true; btn.textContent='提交中…';
+    const res=await fbSubmit(val,fbType);
+    btn.disabled=false; btn.textContent='提交反馈';
+    if(!res.ok){ toast(res.msg); return; }
+    toast('✓ 反馈已提交，谢谢！');
+    renderFeedbackPanel();
+  };
+}
+
 function ws(id){ return state.words[id]; }
 function getWord(id){ return WORDS.find(w=>w.id===id); }
 
@@ -2315,6 +2439,7 @@ function bindEvents(){
   $$('.tab').forEach(t=>t.onclick=()=>switchView(t.dataset.view));
   $$('[data-goto]').forEach(b=>b.onclick=()=>switchView(b.dataset.goto));
   $('#syncBtn').onclick=openSyncPanel;
+  $('#feedbackBtn').onclick=openFeedbackPanel;
   $('#contNext').onclick=nextContinuation;
   $('#contSpeak').onclick=(e)=>speakContinuation(e.currentTarget);
   $('#quickExam').onclick=startExam;

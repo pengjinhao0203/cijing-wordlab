@@ -1,11 +1,11 @@
 {
   "app": "cijing-wordlab",
   "ver": 3,
-  "updatedAt": 1796964774132,
+  "updatedAt": 1796964779764,
   "device": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_3_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.86 Mo",
   "stats": {
     "words": 190,
-    "errors": 190,
+    "errors": 191,
     "streak": 3
   },
   "state": {
@@ -3160,9 +3160,9 @@
         "learned": true,
         "streak": 0,
         "intervalIdx": 0,
-        "due": 1796834643094,
-        "lastReview": null,
-        "errorCount": 0,
+        "due": 1797051178248,
+        "lastReview": 1796964778248,
+        "errorCount": 1,
         "mastery": {
           "formR": 0,
           "formP": 0,
@@ -3255,13 +3255,19 @@
         "total": 0
       },
       "2026-12-11": {
-        "reviews": 4,
+        "reviews": 5,
         "newWords": 0,
         "correct": 4,
-        "total": 4
+        "total": 5
       }
     },
     "errors": [
+      {
+        "wordId": "ev184",
+        "time": 1796964778248,
+        "type": "检索失败",
+        "resolved": false
+      },
       {
         "wordId": "ev190",
         "time": 1796834643094,

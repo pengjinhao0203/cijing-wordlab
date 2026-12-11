@@ -805,6 +805,14 @@ input::selection,textarea::selection{background:var(--primary);color:#000}
 .auth-foot{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:20px;font-size:11.5px;color:var(--text-3)}
 .auth-link{border:none;background:none;color:var(--primary);font-size:12px;font-weight:800;cursor:pointer;padding:4px 2px}
 .auth-link:hover{text-shadow:var(--glow)}
+.auth-cancel{
+  display:block;width:100%;margin-top:14px;height:40px;
+  background:transparent;border:1px solid var(--line-2);border-radius:6px;
+  color:var(--text-2);font-size:13px;font-weight:700;letter-spacing:3px;cursor:pointer;
+  font-family:var(--mono);transition:all .18s
+}
+.auth-cancel:hover{border-color:var(--primary-dim);color:var(--primary);box-shadow:var(--glow-sm)}
+.auth-cancel:active{transform:translateY(1px)}
 .auth-tip{
   margin-top:22px;padding-top:14px;border-top:1px dashed var(--line-2);
   font-size:10.5px;color:var(--text-3);text-align:center;line-height:1.7

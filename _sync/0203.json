@@ -1,10 +1,10 @@
 {
   "app": "cijing-wordlab",
   "ver": 3,
-  "updatedAt": 1796998855636,
+  "updatedAt": 1796998894198,
   "device": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
   "stats": {
-    "words": 253,
+    "words": 258,
     "errors": 266,
     "streak": 3
   },
@@ -3240,6 +3240,91 @@
           "useP": 0
         }
       },
+      "g0058": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085292634,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g0965": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085290228,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g1465": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085292127,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g2308": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085290973,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g3420": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085291564,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
       "n01": {
         "seen": true,
         "learned": true,
@@ -4327,7 +4412,7 @@
       },
       "2026-12-11": {
         "reviews": 30,
-        "newWords": 8,
+        "newWords": 13,
         "correct": 20,
         "total": 30
       }
@@ -4457,7 +4542,7 @@
         "wordId": "g1465",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4639,7 +4724,7 @@
         "wordId": "g2308",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4681,7 +4766,7 @@
         "wordId": "g0965",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4772,7 +4857,7 @@
         "wordId": "g3420",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4842,7 +4927,7 @@
         "wordId": "g0058",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {

@@ -2126,7 +2126,7 @@ function renderDashboard(){
     const diag = window.AIAnalysis.analyzeDashboard({
       avg, dims, categories:categoriesData, themes:themesData,
       trend:trendData, errorCount:state.errors.filter(e=>!e.resolved).length,
-      learnedTotal
+      learnedTotal, totalWords:ALL_WORDS.length
     });
     dashAI.innerHTML = aiCardHTML(diag, {compact:true});
   }

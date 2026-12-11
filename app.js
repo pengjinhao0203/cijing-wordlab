@@ -94,10 +94,83 @@ function guessPos(word, core){
   if(/(able|ible|al|ful|less|ous|ive|ish|ic|ical|ern|an|ian|ary|ent|ant|ed|ing|ular|ine)$/.test(w)) return 'adj.';
   return '';
 }
+/* 词性规范化：词库里混用 a./ad./vt./vi./n. 等缩写，统一为标准写法，
+   并从 core 释义中提取多词性标记（如 "n. / v. 通道"），修正"词性不全/缺失"。 */
+const POS_ALIAS = {
+  a:'adj.', adj:'adj.', ad:'adv.', adv:'adv.', n:'n.', v:'v.', vt:'v.', vi:'v.',
+  prep:'prep.', conj:'conj.', pron:'pron.', art:'art.', num:'num.', int:'int.',
+  abbr:'abbr.', aux:'v.', modal:'v.'
+};
+function canonPosToken(tok){
+  const t = String(tok||'').replace(/\./g,'').trim().toLowerCase();
+  return POS_ALIAS[t] || String(tok||'').trim();
+}
+function canonPos(pos){
+  if(!pos) return '';
+  const segs = String(pos).split(/[\/／&和]/).map(s=>canonPosToken(s)).filter(Boolean);
+  const out=[]; segs.forEach(s=>{ if(out.indexOf(s)<0) out.push(s); });
+  return out.join('/');
+}
+/* 从释义文本里抽出所有词性缩写（含多词性） */
+function posTokensFromCore(core){
+  const out=[];
+  const re = /(?:^|[\s；;（(])(vt|vi|n|v|a|adj|ad|adv|prep|conj|pron|art|num|int)\s*\./gi;
+  let m;
+  while((m=re.exec(String(core||'')))){
+    const t = canonPosToken(m[1]);
+    if(t && out.indexOf(t)<0) out.push(t);
+  }
+  return out;
+}
+/* 规范后的完整词性：pos 字段 + 释义里出现的其他词性（去重、按常见顺序） */
+const POS_ORDER = ['n.','v.','adj.','adv.','prep.','pron.','conj.','art.','num.','int.','abbr.'];
+function posOf(w){
+  const set = new Set();
+  canonPos(w.pos).split('/').filter(Boolean).forEach(t=>set.add(t));
+  posTokensFromCore(w.core).forEach(t=>set.add(t));
+  const ordered = POS_ORDER.filter(t=>set.has(t));
+  const extra = Array.from(set).filter(t=>POS_ORDER.indexOf(t)<0);
+  return ordered.concat(extra).join('/');
+}
+/* 去掉释义开头的词性缩写前缀（a. / n. / v. / ad. / vt. 等），只留中文，拼写提示用 */
+function stripPosPrefix(core){
+  return String(core||'').replace(/^\s*(?:(?:vt|vi|adj|adv|prep|conj|pron|art|num|int|abbr|a|n|v|ad)\s*\.\s*[\/／、,，]?\s*)+/,'').trim();
+}
+/* 常见兼类词补充：词库只标单一词性，但高考常考另一词性，这里补全 */
+const MULTI_POS_FIX = {
+  visual:'n./adj.', like:'v./prep./n./adj.', work:'n./v.', study:'n./v.',
+  light:'n./adj./v.', back:'n./adv./adj.', well:'n./adv./adj.',
+  clean:'adj./v.', open:'adj./v./n.', close:'v./adj./n.', warm:'adj./v.',
+  dream:'n./v.', hope:'n./v.', love:'n./v.', need:'n./v.', help:'n./v.',
+  plan:'n./v.', result:'n./v.', answer:'n./v.', question:'n./v.',
+  face:'n./v.', hand:'n./v.', head:'n./v.', name:'n./v.', place:'n./v.',
+  order:'n./v.', point:'n./v.', line:'n./v.', book:'n./v.', play:'n./v.',
+  run:'n./v.', walk:'n./v.', rest:'n./v.', shower:'n./v.', state:'n./v.',
+  present:'n./adj./v.', content:'n./adj.', general:'n./adj.',
+  own:'adj./v.', free:'adj./v./adv.', clear:'adj./v.',
+  dead:'adj./n.', fair:'adj./n./adv.', hard:'adj./adv.', early:'adj./adv.',
+  late:'adj./adv.', long:'adj./adv./v.', fast:'adj./adv.', right:'n./adj./adv./v.',
+  left:'adj./n./adv.', wrong:'adj./adv./n.', pretty:'adj./adv.', alone:'adj./adv.',
+  sound:'n./v./adj.', taste:'n./v.', smell:'n./v.', feel:'v./n.',
+  regard:'v./n.', concern:'n./v.', doubt:'n./v.', waste:'v./n.',
+  charge:'n./v.', address:'n./v.', figure:'n./v.', cover:'v./n.',
+  book:'n./v.', act:'n./v.', visit:'n./v.', call:'n./v.',
+  support:'n./v.', share:'n./v.', balance:'n./v.', trade:'n./v.'
+};
 function normalizeWord(w){
   if(!w) return w;
   if(!w.pos) w.pos = guessPos(w.word, w.core);
-  const c = cleanCore(w.word, w.core);
+  // 规范化词性：统一缩写 + 释义兼类补全 + 兼类词表兜底
+  const fix = MULTI_POS_FIX[String(w.word||'').toLowerCase()];
+  const set = new Set();
+  canonPos(w.pos).split('/').filter(Boolean).forEach(t=>set.add(t));
+  posTokensFromCore(w.core).forEach(t=>set.add(t));
+  if(fix) canonPos(fix).split('/').filter(Boolean).forEach(t=>set.add(t));
+  const ordered = POS_ORDER.filter(t=>set.has(t)).concat(Array.from(set).filter(t=>POS_ORDER.indexOf(t)<0));
+  if(ordered.length) w.pos = ordered.join('/');
+  // 词性已由 pos 完整承载，剥掉 core 开头的缩写前缀，统一展示（避免 "a. 视力的" 与词性标签重复）
+  let c = cleanCore(w.word, w.core);
+  c = stripPosPrefix(c);
   if(c !== w.core) w.core = c;
   return w;
 }
@@ -112,6 +185,9 @@ function normalizeWord(w){
   });
   if(dirty){ try{ localStorage.setItem('cijing_custom_words_v1', JSON.stringify(customWords)); }catch(e){} }
 })();
+// 对全库词统一规范化词性（高考/译林/四六级/雅思/精编/自定义），修复"词性不全/缺失"。
+// ALL_WORDS 里存的是各数据源对象引用，原地修改即可全局生效。
+ALL_WORDS.forEach(normalizeWord);
 
 /* ---------------- 发音（SpeechSynthesis） ---------------- */
 let speechVoice = null;
@@ -985,7 +1061,7 @@ function drawWordList(){
     return `<div class="word-item" data-id="${w.id}">
       <div class="wi-left">
         <div class="wi-word-row"><span class="wi-word">${esc(w.word)}</span>${w.pos?`<span class="wi-pos">${esc(w.pos)}</span>`:''}${srcTagHTML(w)}${speakBtnHTML(w.word)}</div>
-        <div class="wi-mean">${esc(w.phonetic||'')} ${esc(w.core||'')}</div>
+        <div class="wi-mean">${esc(w.phonetic||'')} ${esc(stripPosPrefix(w.core))}</div>
       </div>
       ${levelTagHTML(w)}
       <span class="wi-arrow">›</span>
@@ -1238,16 +1314,22 @@ function buildCloze(w){
   };
 }
 
-/* 拼写判分：忽略大小写/连字符/空格；接受语境中的实际词形或该词原形 */
+/* 拼写判分：忽略大小写/连字符/空格；接受语境中的实际词形或该词原形。
+   返回 {ok, type}：exact=正确词形 / synonym=近义词(同样判对) / wrong=错 */
 function checkSpelling(input, w, cloze){
   const v = normSpelling(input);
-  if(!v) return false;
-  if(v===normSpelling(w.word)) return true;
+  const res = (ok, type)=>({ok:!!ok, type:type||'exact'});
+  if(!v) return res(false,'wrong');
+  if(v===normSpelling(w.word)) return res(true,'exact');
   if(cloze){
-    if(v===normSpelling(cloze.answer) || v===normSpelling(cloze.base)) return true;
-    if(stemWord(v)===stemWord(cloze.answer) && Math.abs(v.length-cloze.answer.length)<=2) return true;
+    if(v===normSpelling(cloze.answer) || v===normSpelling(cloze.base)) return res(true,'exact');
+    if(stemWord(v)===stemWord(cloze.answer) && Math.abs(v.length-cloze.answer.length)<=2) return res(true,'exact');
   }
-  return false;
+  // 近义词：命中该词近义词表（释义聚合），视为答对但不计入错题
+  const syns = buildWordDetail(w).synonyms || [];
+  const hit = syns.find(s=> normSpelling(s)===v);
+  if(hit) return res(true,'synonym');
+  return res(false,'wrong');
 }
 
 /* ---------------- 答题详情聚合（用于答后反馈） ---------------- */
@@ -1491,20 +1573,25 @@ function renderQuestion(area, w, mode){
     html += `<div class="rc-word-row">${speak}<span class="rc-word">${esc(w.word)}</span>${srcTagHTML(w)}</div><div class="rc-phon">${esc(w.phonetic)}</div>
       <div class="rc-prompt">看英文，想中文含义 · 点🔊听发音</div>`;
   } else if(mode==='reverse'){
-    html += `<div class="rc-word small">${esc(w.core)}</div><div class="rc-prompt">看中文，说出英文单词</div>`;
+    const posLabel = posOf(w);
+    html += `<div class="rc-posline">${posLabel?`<span class="rc-pos">${esc(posLabel)}</span>`:''}</div>`;
+    html += `<div class="rc-word small">${esc(stripPosPrefix(w.core))}</div><div class="rc-prompt">看中文 + 词性，说出英文单词</div>`;
   } else if(mode==='spell'){
     revCloze = buildCloze(w);
     if(revCloze){
       const src = revCloze.src==='读后续写' ? '读后续写语境' : '语境例句';
-      html += `<div class="rc-prompt">${src} · 看语境，填出空格中的单词</div>`;
+      const posLabel = posOf(w);
+      html += `<div class="rc-prompt">${src} · 看语境，填出空格中的单词${posLabel?`（${esc(posLabel)}）`:''}</div>`;
       html += `<div class="cloze-sentence">${revCloze.before}<span class="cloze-blank">______</span>${revCloze.after}</div>`;
       if(revCloze.cn) html += `<div class="cloze-cn">${esc(revCloze.cn)}</div>`;
       html += `<div class="cloze-audio">${speak}<span>听发音</span></div>`;
       html += `<input class="rc-input" id="rcInput" placeholder="填入空格中的英文单词" autocomplete="off" autocapitalize="off" spellcheck="false">`;
     }else{
-      // 无例句 → 看义拼写（仍隐藏单词，不给音标泄题）
-      const main = w.core || (w.senses&&w.senses[0]&&w.senses[0].meaning) || '';
-      html += `<div class="rc-prompt">看中文释义拼写（该词暂无例句）</div>`;
+      // 无例句 → 看义拼写（仍隐藏单词，不给音标泄题；但明确给出词性，避免名词当动词填）
+      const main = stripPosPrefix(w.core || (w.senses&&w.senses[0]&&w.senses[0].meaning) || '');
+      const posLabel = posOf(w);
+      html += `<div class="rc-prompt">看中文释义 + 词性拼写（该词暂无例句）</div>`;
+      html += `<div class="rc-posline">${posLabel?`<span class="rc-pos">${esc(posLabel)}</span>`:''}</div>`;
       html += `<div class="rc-word">${esc(main)}</div>`;
       html += `<div class="cloze-audio">${speak}<span>听发音</span></div>`;
       html += `<input class="rc-input" id="rcInput" placeholder="拼写这个英文单词" autocomplete="off" autocapitalize="off" spellcheck="false">`;
@@ -1526,7 +1613,8 @@ function renderQuestion(area, w, mode){
       if(mode==='spell'){
         const v = ($('#rcInput').value||'');
         if(!v.trim()){ toast('请先拼出单词'); return; }
-        grade(checkSpelling(v, w, revCloze));
+        const judge = checkSpelling(v, w, revCloze);
+        grade(judge.ok, judge.type, v.trim());
       } else {
         revealAnswer();
         $('#actionSlot').innerHTML = selfGradeBtns();
@@ -1649,7 +1737,9 @@ function bindSelfGrade(){
   if(no) no.onclick=()=>grade(false);
 }
 
-function grade(ok){
+function grade(ok, type, typed){
+  type = type || (ok?'exact':'wrong');   // exact | synonym | wrong | self-yes/no
+  const isSynonym = (type==='synonym');
   const w = revQueue[revIdx];
   const s = ws(w.id);
   const now = Date.now();
@@ -1660,8 +1750,8 @@ function grade(ok){
     s.streak = (s.streak||0)+1;
     s.intervalIdx = Math.min(s.streak, INTERVALS.length-1);
     s.due = now + INTERVALS[s.intervalIdx]*DAY;
-    bumpMastery(w, 12);
-    resolveErrors(w.id);
+    bumpMastery(w, isSynonym?8:12);      // 近义词判对，但掌握度加成略低于完全正确
+    resolveErrors(w.id);                 // 近义词也算掌握，清除该词错题
   }else{
     s.streak = 0; s.intervalIdx = 0;
     s.due = now + DAY;
@@ -1679,11 +1769,15 @@ function grade(ok){
     const inp = $('#rcInput'); if(inp) inp.classList.add('wrong');
     if(navigator.vibrate) try{ navigator.vibrate(60); }catch(e){}
   }
-  // 展示答后详情卡：答对显示中文意思，答错显示全部信息
+  // 展示答后详情卡
   const slot = $('#answerSlot');
-  const wrongTip = (!ok && effectiveMode(w)==='spell')
-    ? `<div class="spell-wrong-tip">✗ 拼写有误 · 正确拼写见下方，注意语境中的词形</div>` : '';
-  if(slot) slot.innerHTML = wrongTip + answerDetailHTML(w, ok);
+  let tipHTML = '';
+  if(isSynonym){
+    tipHTML = `<div class="syn-accept-tip">✓ 判定正确：你填的「${esc(typed||'')}」是 ${esc(w.word)} 的近义词，已记为掌握，不计入错题</div>`;
+  }else if(!ok && effectiveMode(w)==='spell'){
+    tipHTML = `<div class="spell-wrong-tip">✗ 拼写有误 · 正确拼写见下方，注意语境中的词形</div>`;
+  }
+  if(slot) slot.innerHTML = tipHTML + answerDetailHTML(w, ok);
   $('#actionSlot').innerHTML = `<div class="review-actions">
     <button class="btn btn-primary btn-block" id="revNext">下一题 →</button>
   </div>`;

@@ -729,14 +729,15 @@ async function authPushSilent(){
 function authLogout(){ cfgDel(AUTH.sessKey); cfgDel(AUTH.syncAtKey); }
 
 /* ============================================================
-   Bug 反馈留言箱
-   - 所有留言集中存于仓库 _feedback/bugs.json 单一文件
+   反馈留言箱（Bug 与建议合二为一，统一为"反馈"）
+   - 留言集中存于【私有仓库】Ericlearning/_feedback/bugs.json
    - 复用内置凭证读写，用户无需任何配置、无需登录即可反馈
+   - 私有仓库：外部无法通过网页直接查看，留言不公开
    - 提交：读取(带sha) → 追加 → 写回；列表：只读展示全部留言
    ============================================================ */
-let fbType='bug';
+const FB_REPO='pengjinhao0203/Ericlearning';
 let fbMsgs=[]; // 当前已加载的留言列表（云端，时间倒序）
-function fbUrl(){ return AUTH.base()+'_feedback/bugs.json'; }
+function fbUrl(){ return '/repos/'+FB_REPO+'/contents/_feedback/bugs.json'; }
 async function fbRead(){
   try{
     const r = await ghFetch(fbUrl(), AUTH.token());
@@ -748,7 +749,7 @@ async function fbRead(){
     throw e;
   }
 }
-async function fbSubmit(text, type){
+async function fbSubmit(text){
   const t = (text||'').trim();
   if(!t) return {ok:false,msg:'请先填写反馈内容'};
   if(t.length>500) return {ok:false,msg:'反馈内容请控制在 500 字以内'};
@@ -759,7 +760,6 @@ async function fbSubmit(text, type){
   doc.messages = doc.messages || [];
   doc.messages.push({
     id: Date.now()+'-'+Math.random().toString(36).slice(2,7),
-    type: type||'bug',
     text: t,
     time: Date.now()
   });
@@ -779,27 +779,21 @@ function fbTimeFmt(ts){
   }catch(e){ return ''; }
 }
 function fbListHTML(list){
-  if(!list || !list.length) return `<div class="fb-empty">还没有留言。遇到 Bug 或有建议，欢迎第一条反馈 🐛</div>`;
-  return list.map(m=>{
-    const tp = FB_TYPES[m.type] || FB_TYPES.other;
+  if(!list || !list.length) return `<div class="fb-empty">还没有留言。遇到问题或有建议，欢迎第一条反馈 🐛</div>`;
+  return list.map((m,i)=>{
     return `<div class="fb-item">
       <div class="fb-item-top">
-        <span class="fb-badge fb-${esc(m.type||'other')}">${tp.ico} ${tp.label}</span>
+        <span class="fb-badge fb-feedback">#${list.length-i}</span>
         <time>${fbTimeFmt(m.time)}</time>
       </div>
       <div class="fb-item-text">${esc(m.text||'')}</div>
     </div>`;
   }).join('');
 }
-const FB_TYPES = {
-  bug:     {ico:'🐛', label:'Bug'},
-  suggest: {ico:'💡', label:'建议'},
-  other:   {ico:'💬', label:'其他'}
-};
 
 function openFeedbackPanel(){
-  openSheet('Bug 反馈 · 留言箱');
-  fbType='bug'; fbMsgs=[];
+  openSheet('反馈 · 留言箱');
+  fbMsgs=[];
   renderFeedbackPanel();
   fbLoad().then(()=>renderFeedbackPanel());
 }
@@ -817,12 +811,9 @@ function renderFeedbackPanel(){
   $('#sheetBody').innerHTML = `
     <div class="fb-notice">
       <span class="fb-ico">📮</span>
-      <div><b>留言箱</b><p>你的反馈会汇总到云端，所有人的留言都集中显示在这里。无需登录即可提交。</p></div>
+      <div><b>留言箱</b><p>问题与建议都在这里反馈。留言保存在私密空间，集中显示、不公开，无需登录即可提交。</p></div>
     </div>
     <div class="fb-form">
-      <div class="fb-type-row">
-        ${Object.entries(FB_TYPES).map(([k,v])=>`<button class="fb-type ${fbType===k?'on':''}" data-fbtype="${k}">${v.ico} ${v.label}</button>`).join('')}
-      </div>
       <textarea class="fb-input" id="fbInput" maxlength="500" placeholder="描述你遇到的问题或建议，例如：在某个页面点某按钮没反应…"></textarea>
       <div class="fb-form-foot">
         <span class="fb-count" id="fbCount">0 / 500</span>
@@ -835,7 +826,6 @@ function renderFeedbackPanel(){
     </div>
     <div class="fb-list" id="fbList">${listHTML}</div>
   `;
-  $$('.fb-type', $('#sheetBody')).forEach(b=> b.onclick=()=>{ fbType=b.dataset.fbtype; $$('.fb-type',$('#sheetBody')).forEach(x=>x.classList.toggle('on',x===b)); });
   const inp=$('#fbInput');
   if(inp) inp.oninput=()=>{ $('#fbCount').textContent=(inp.value||'').length+' / 500'; };
   $('#fbRefresh').onclick=async()=>{ toast('刷新中…'); await fbLoad(); renderFeedbackPanel(); };
@@ -844,7 +834,7 @@ function renderFeedbackPanel(){
     const val=inp.value;
     if(!val.trim()){ toast('请先填写反馈内容'); return; }
     btn.disabled=true; btn.textContent='提交中…';
-    const res=await fbSubmit(val,fbType);
+    const res=await fbSubmit(val);
     btn.disabled=false; btn.textContent='提交反馈';
     if(!res.ok){ toast(res.msg); return; }
     toast('✓ 反馈已提交，谢谢！');

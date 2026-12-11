@@ -1203,6 +1203,7 @@ function wordCardHTML(w){
 let libFilter = 'all';       // 类别筛选（精编五类）
 let libLevel = 'all';        // 词频等级筛选
 let libSrc = 'all';          // 来源筛选（高考/译林/四六级/雅思）
+let libAlpha = 'all';        // 首字母筛选（A-Z）
 let libPage = 0;
 const LIB_PAGE_SIZE = 50;
 const LEVEL_INFO = {
@@ -1232,6 +1233,19 @@ function renderLibrary(){
     $$('#libSrcFilters .chip').forEach(x=>x.classList.toggle('active',x===c));
     drawWordList();
   });
+  // 首字母筛选（A-Z），首次进入时生成字母条
+  const alphaBox = $('#libAlphaFilters');
+  if(alphaBox && !alphaBox.dataset.ready){
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    alphaBox.innerHTML = '<button class="chip alpha-chip active" data-alpha="all">全部字母</button>'
+      + letters.map(L=>`<button class="chip alpha-chip" data-alpha="${L.toLowerCase()}">${L}</button>`).join('');
+    alphaBox.dataset.ready = '1';
+  }
+  $$('#libAlphaFilters .alpha-chip').forEach(c=>c.onclick=()=>{
+    libAlpha=c.dataset.alpha; libPage=0;
+    $$('#libAlphaFilters .alpha-chip').forEach(x=>x.classList.toggle('active',x===c));
+    drawWordList();
+  });
   drawWordList();
 }
 function filteredWords(){
@@ -1240,6 +1254,11 @@ function filteredWords(){
     // 搜索时跨全部词库（忽略等级/类别筛选，避免搜不到）
     if(q){
       return w.word.toLowerCase().includes(q) || (w.core||'').includes(q) || (w.phonetic||'').includes(q);
+    }
+    // 首字母筛选（A-Z）：按单词首字母精确过滤
+    if(libAlpha!=='all'){
+      const first = String(w.word||'').trim().charAt(0).toLowerCase();
+      if(first!==libAlpha) return false;
     }
     // 词频等级筛选
     if(libLevel!=='all'){
@@ -2314,13 +2333,14 @@ function vtSubmit(idx){
   const note = ok ? '' : (before.correctIdx>=3
     ? '三个释义都不对，正确答案是「以上都不对」。'
     : (r.outcome==='unknown' ? '不认识比乱猜更有价值，估分影响更小。' : ''));
+  const isLast = window.VT.state().n >= window.VT.P.MAX_Q;
   $('#vtFeedback').innerHTML = `<div class="vt-fb ${ok?'ok':'no'}">
     <div class="vt-fb-tag">${tag}</div>
     <div class="vt-fb-exp">${esc(before.word)} — ${esc(before.correctExp)}</div>
     ${note?`<div class="vt-fb-note">${note}</div>`:''}
   </div>
-  <button class="btn btn-primary btn-block vt-next" id="vtNext">${window.VT.canFinish()?'下一题 / 查看结果':'下一题 →'}</button>
-  ${window.VT.canFinish()?`<button class="btn btn-ghost btn-block" id="vtFinishNow" style="margin-top:8px">结束并查看结果</button>`:''}`;
+  <button class="btn btn-primary btn-block vt-next" id="vtNext">${isLast?'查看测试结果 →':(window.VT.canFinish()?'下一题 / 查看结果':'下一题 →')}</button>
+  ${(window.VT.canFinish()&&!isLast)?`<button class="btn btn-ghost btn-block" id="vtFinishNow" style="margin-top:8px">结束并查看结果</button>`:''}`;
   $('#vtNext').onclick = ()=> window.VT.current() ? renderVTQuestion() : renderVTResult();
   const fin = $('#vtFinishNow'); if(fin) fin.onclick = renderVTResult;
 }

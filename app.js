@@ -2169,9 +2169,16 @@ function drawTrend(days, vals){
 /* ============================================================
    考场模拟
    ============================================================ */
-let examReading=null, examAnswers={}, examTimer=null, examLeft=0;
+let examReading=null, examAnswers={}, examTimer=null, examLeft=0, lastExamId=null;
 function startExam(){
-  examReading = READINGS[Math.floor(Math.random()*READINGS.length)];
+  // 随机抽题，但避免与上一篇重复；题池≥2 时优先换一篇
+  let pool = READINGS;
+  if(READINGS.length>1 && lastExamId){
+    const others = READINGS.filter(r=>r.id!==lastExamId);
+    if(others.length) pool = others;
+  }
+  examReading = pool[Math.floor(Math.random()*pool.length)];
+  lastExamId = examReading.id;
   examAnswers = {}; examLeft = 180;
   openSheet('考场模拟 · 限时阅读');
   setSheetProgress('03:00');

@@ -162,7 +162,7 @@ function answer(optIdx){
   else { S.streak=0; S.probe=0; S.nEff = Math.max(1, S.nEff*0.5); }
 
   S.n++;
-  if(S.n>=P.MAX_Q) S.finished=true;
+  if(S.n>=P.MAX_Q){ S.finished=true; S.q=null; }  // 第60题答完立即清空当前题，强制进入结果页
   else nextQuestion();
 
   return { outcome, word:q.word, correctExp:q.correctExp, correctIdx:q.correctIdx,

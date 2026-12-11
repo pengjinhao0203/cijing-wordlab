@@ -1,10 +1,10 @@
 {
   "app": "cijing-wordlab",
   "ver": 3,
-  "updatedAt": 1796998894198,
+  "updatedAt": 1796998905894,
   "device": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
   "stats": {
-    "words": 258,
+    "words": 272,
     "errors": 266,
     "streak": 3
   },
@@ -3257,12 +3257,114 @@
           "useP": 0
         }
       },
+      "g0241": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085295522,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
       "g0965": {
         "seen": true,
         "learned": true,
         "streak": 1,
         "intervalIdx": 1,
         "due": 1797085290228,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g0969": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085300050,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g1206": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085303633,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g1217": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085301722,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g1238": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085297157,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g1240": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085303975,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -3291,12 +3393,148 @@
           "useP": 0
         }
       },
+      "g1778": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085303223,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
       "g2308": {
         "seen": true,
         "learned": true,
         "streak": 1,
         "intervalIdx": 1,
         "due": 1797085290973,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g2380": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085302280,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g2433": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085296248,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g2522": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085304340,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g2547": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085299187,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g2966": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085302772,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g3366": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085300954,
+        "lastReview": null,
+        "errorCount": 0,
+        "mastery": {
+          "formR": 30,
+          "formP": 0,
+          "meaningR": 40,
+          "meaningP": 0,
+          "useR": 0,
+          "useP": 0
+        }
+      },
+      "g3397": {
+        "seen": true,
+        "learned": true,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797085298142,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -4412,7 +4650,7 @@
       },
       "2026-12-11": {
         "reviews": 30,
-        "newWords": 13,
+        "newWords": 27,
         "correct": 20,
         "total": 30
       }
@@ -4507,7 +4745,7 @@
         "wordId": "g1206",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4556,7 +4794,7 @@
         "wordId": "g0969",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4577,14 +4815,14 @@
         "wordId": "g2380",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
         "wordId": "g3366",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4605,7 +4843,7 @@
         "wordId": "g1238",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4633,14 +4871,14 @@
         "wordId": "g1778",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
         "wordId": "g1240",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4661,7 +4899,7 @@
         "wordId": "g2522",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4696,7 +4934,7 @@
         "wordId": "g2547",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4710,7 +4948,7 @@
         "wordId": "g2433",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4731,14 +4969,14 @@
         "wordId": "g2966",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
         "wordId": "g3397",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4899,7 +5137,7 @@
         "wordId": "g1217",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -4913,7 +5151,7 @@
         "wordId": "g0241",
         "time": 1796912311870,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {

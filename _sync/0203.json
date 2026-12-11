@@ -1,7 +1,7 @@
 {
   "app": "cijing-wordlab",
   "ver": 3,
-  "updatedAt": 1796997731769,
+  "updatedAt": 1796997738570,
   "device": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
   "stats": {
     "words": 253,
@@ -1084,15 +1084,15 @@
       "g3757": {
         "seen": true,
         "learned": true,
-        "streak": 0,
-        "intervalIdx": 0,
-        "due": 1796834643094,
-        "lastReview": null,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797084137017,
+        "lastReview": 1796997737017,
         "errorCount": 0,
         "mastery": {
-          "formR": 0,
+          "formR": 12,
           "formP": 0,
-          "meaningR": 0,
+          "meaningR": 12,
           "meaningP": 0,
           "useR": 0,
           "useP": 0
@@ -1730,17 +1730,17 @@
       "ev058": {
         "seen": true,
         "learned": true,
-        "streak": 0,
-        "intervalIdx": 0,
-        "due": 1796834643094,
-        "lastReview": null,
+        "streak": 1,
+        "intervalIdx": 1,
+        "due": 1797084133235,
+        "lastReview": 1796997733235,
         "errorCount": 0,
         "mastery": {
           "formR": 0,
           "formP": 0,
-          "meaningR": 0,
+          "meaningR": 12,
           "meaningP": 0,
-          "useR": 0,
+          "useR": 12,
           "useP": 0
         }
       },
@@ -4326,10 +4326,10 @@
         "total": 18
       },
       "2026-12-11": {
-        "reviews": 2,
+        "reviews": 4,
         "newWords": 8,
-        "correct": 2,
-        "total": 2
+        "correct": 4,
+        "total": 4
       }
     },
     "errors": [
@@ -5643,7 +5643,7 @@
         "wordId": "g3757",
         "time": 1796834643094,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {
@@ -5720,7 +5720,7 @@
         "wordId": "ev058",
         "time": 1796834643094,
         "type": "试卷生词",
-        "resolved": false,
+        "resolved": true,
         "source": "备考计划"
       },
       {

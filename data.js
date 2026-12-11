@@ -490,6 +490,66 @@ const READINGS = [
       { q: 'Which word best describes the birds mentioned in the passage?', options: ['Fragile', 'Resilient', 'Ambiguous', 'Inevitable'], answer: 1 }
     ],
     targetWords: ['deteriorate', 'resilient', 'adapt', 'elaborate']
+  },
+  {
+    id: 'r3',
+    title: 'The Value of Curiosity',
+    theme: '教育',
+    text: 'Curiosity is more than a childlike trait; it is a powerful engine of learning. Psychologists have found that when students are genuinely curious, they remember information far better than when they simply memorize it. Curiosity lowers the barrier to difficult material, because the mind is motivated to explore rather than to avoid. Yet schools rarely reward questions—they reward correct answers. If we want students to plunge into new subjects, we must create classrooms where wondering is encouraged and mistakes are treated as evidence of effort, not failure.',
+    questions: [
+      { q: 'What is the main idea of the passage?', options: ['Memorization is the best way to learn.', 'Curiosity drives deeper learning but is often undervalued.', 'Children are naturally less curious than adults.', 'Schools reward curiosity more than correct answers.'], answer: 1 },
+      { q: 'The word "barrier" (line 3) is closest in meaning to ______.', options: ['bridge', 'obstacle', 'motivation', 'surprise'], answer: 1 },
+      { q: 'According to the author, how should mistakes be treated?', options: ['As proof of laziness', 'As signs of effort', 'As reasons to give up', 'As things to ignore'], answer: 1 }
+    ],
+    targetWords: ['curiosity', 'genuinely', 'barrier', 'motivate', 'plunge', 'evidence']
+  },
+  {
+    id: 'r4',
+    title: 'Small Habits, Big Changes',
+    theme: '心理',
+    text: 'Many people believe that lasting change requires dramatic action. In fact, research suggests the opposite. Tiny routines, repeated every day, can reshape behaviour more reliably than occasional bursts of effort. When an action becomes conscious but simple, we no longer need to rely on willpower. Over time, these small choices accumulate into remarkable results. The key is to unlock progress by making the desired behaviour easy to start, so that even on busy days it survives. Big transformations, paradoxically, often begin with the most modest steps.',
+    questions: [
+      { q: 'What does the author argue about lasting change?', options: ['It needs dramatic action.', 'It comes from small repeated habits.', 'It depends mainly on luck.', 'It is impossible for busy people.'], answer: 1 },
+      { q: 'The word "accumulate" (line 5) most nearly means ______.', options: ['disappear', 'build up', 'worsen', 'repeat'], answer: 1 },
+      { q: 'Why should a new habit be easy to start?', options: ['So it can survive busy days', 'So it needs more willpower', 'So it becomes dramatic', 'So it is rarely repeated'], answer: 0 }
+    ],
+    targetWords: ['routine', 'conscious', 'unlock', 'concentrate', 'deliberate', 'accumulate', 'modest']
+  },
+  {
+    id: 'r5',
+    title: 'The Science of Gratitude',
+    theme: '心理',
+    text: 'Gratitude is more than good manners. Studies show that people who regularly reflect on what they are thankful for tend to report better mood and stronger relationships. Writing a short note of thanks can restore a positive perspective even during a difficult week. Interestingly, the benefit comes not from the words themselves but from the act of noticing what we often take for granted. Gratitude does not deny problems; rather, it correspond to a habit of attention that helps us see the whole picture instead of only the gaps.',
+    questions: [
+      { q: 'According to the passage, where does the benefit of gratitude come from?', options: ['The exact words used', 'Noticing what we overlook', 'Avoiding all problems', 'Receiving thank-you notes'], answer: 1 },
+      { q: 'The word "restore" (line 3) is closest in meaning to ______.', options: ['damage', 'bring back', 'hide', 'question'], answer: 1 },
+      { q: 'Which statement would the author agree with?', options: ['Gratitude ignores real difficulties.', 'Gratitude is only politeness.', 'Gratitude shapes how we pay attention.', 'Gratitude requires long letters.'], answer: 2 }
+    ],
+    targetWords: ['grateful', 'correspond', 'mood', 'restore', 'perspective']
+  },
+  {
+    id: 'r6',
+    title: 'Rethinking Consumption',
+    theme: '社会',
+    text: 'Every product we buy carries a hidden cost. From raw materials to delivery, consumption shapes environments and communities far from the checkout counter. As resources become scarce, many people are asking whether a sustainable lifestyle means giving things up. Not necessarily. Buying less, choosing durable goods, and repairing what breaks can be both economical and satisfying. The real challenge is to separate what we genuinely need from what we merely want—a distinction that can transform our relationship with the things we own.',
+    questions: [
+      { q: 'What is the author\'s attitude toward a sustainable lifestyle?', options: ['It requires constant sacrifice.', 'It is impractical for most people.', 'It can be rewarding as well as economical.', 'It has little effect on the environment.'], answer: 2 },
+      { q: 'The word "sustainable" (line 3) most likely means ______.', options: ['able to continue without harm', 'extremely expensive', 'temporary', 'widely advertised'], answer: 0 },
+      { q: 'What does the author suggest we should do?', options: ['Buy more durable goods', 'Distinguish needs from wants', 'Ignore hidden costs', 'Replace broken items'], answer: 1 }
+    ],
+    targetWords: ['consumption', 'sustainable', 'consequence', 'alternative', 'efficient', 'genuine']
+  },
+  {
+    id: 'r7',
+    title: 'The Art of Negotiation',
+    theme: '社会',
+    text: 'Negotiation is often imagined as a battle where one side wins and the other loses. In reality, the most durable agreements are those in which both parties feel heard. Skilled negotiators listen for interests rather than positions, and they look for solutions that create value instead of dividing a fixed pie. Empathy plays a surprising role: understanding the other side\'s genuine concerns makes conflict easier to resolve. A good compromise is not a sign of weakness but evidence of clear thinking about what truly matters.',
+    questions: [
+      { q: 'What does the passage say about the best negotiations?', options: ['One side must win completely.', 'Both sides feel their interests are heard.', 'They avoid any compromise.', 'They focus only on positions.'], answer: 1 },
+      { q: 'The word "empathy" (line 4) is closest in meaning to ______.', options: ['aggression', 'understanding others\' feelings', 'strict logic', 'careless attitude'], answer: 1 },
+      { q: 'How does the author view a good compromise?', options: ['As weakness', 'As clever thinking', 'As failure', 'As luck'], answer: 1 }
+    ],
+    targetWords: ['negotiate', 'compromise', 'empathy', 'conflict', 'genuine', 'evidence']
   }
 ];
 

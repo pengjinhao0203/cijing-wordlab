@@ -1,7 +1,7 @@
 {
   "app": "cijing-wordlab",
   "ver": 3,
-  "updatedAt": 1796997197863,
+  "updatedAt": 1796997218148,
   "device": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
   "stats": {
     "words": 253,
@@ -3245,7 +3245,7 @@
         "learned": true,
         "streak": 1,
         "intervalIdx": 1,
-        "due": 1796998513233,
+        "due": 1797083615203,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -3262,7 +3262,7 @@
         "learned": true,
         "streak": 1,
         "intervalIdx": 1,
-        "due": 1796997196291,
+        "due": 1797083614630,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -3279,7 +3279,7 @@
         "learned": true,
         "streak": 1,
         "intervalIdx": 1,
-        "due": 1796997196291,
+        "due": 1797083615842,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -3296,7 +3296,7 @@
         "learned": true,
         "streak": 1,
         "intervalIdx": 1,
-        "due": 1796998471092,
+        "due": 1797083616383,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -3313,7 +3313,7 @@
         "learned": true,
         "streak": 1,
         "intervalIdx": 1,
-        "due": 1796998499032,
+        "due": 1797083616036,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -3330,7 +3330,7 @@
         "learned": true,
         "streak": 1,
         "intervalIdx": 1,
-        "due": 1796998521291,
+        "due": 1797083616211,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -3347,7 +3347,7 @@
         "learned": true,
         "streak": 1,
         "intervalIdx": 1,
-        "due": 1796997196291,
+        "due": 1797083615653,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -3364,7 +3364,7 @@
         "learned": true,
         "streak": 1,
         "intervalIdx": 1,
-        "due": 1796998432330,
+        "due": 1797083616569,
         "lastReview": null,
         "errorCount": 0,
         "mastery": {
@@ -4327,7 +4327,7 @@
       },
       "2026-12-11": {
         "reviews": 0,
-        "newWords": 0,
+        "newWords": 8,
         "correct": 0,
         "total": 0
       }

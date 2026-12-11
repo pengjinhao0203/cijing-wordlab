@@ -207,6 +207,23 @@ input::selection,textarea::selection{background:var(--primary);color:#000}
 .qc-green{border-left:2px solid var(--green)}.qc-green .qc-icon{color:var(--green)}
 .qc-purple{border-left:2px solid var(--purple)}.qc-purple .qc-icon{color:var(--purple)}
 .qc-orange{border-left:2px solid var(--orange)}.qc-orange .qc-icon{color:var(--orange)}
+/* 相关资料索引 */
+.doc-grid{display:flex;flex-direction:column;gap:9px}
+.doc-card{
+  display:flex;align-items:center;gap:11px;
+  background:var(--card);border:1px solid var(--line-2);border-left:2px solid var(--primary);
+  border-radius:var(--radius);padding:12px 13px;text-decoration:none;box-shadow:var(--glow-sm);
+  transition:transform .15s,border-color .15s,box-shadow .15s
+}
+.doc-card:hover{transform:translateX(3px);border-color:var(--primary-dim);box-shadow:var(--glow)}
+.doc-card:active{transform:scale(.99)}
+.doc-ico{font-size:19px;line-height:1;flex:none}
+.doc-card b{font-size:12.5px;font-weight:700;color:var(--text);line-height:1.4;flex:1}
+.doc-card small{font-size:10px;color:var(--text-3);white-space:nowrap;flex:none}
+.doc-blue{border-left-color:var(--blue)}.doc-blue .doc-ico{filter:hue-rotate(140deg)}
+.doc-green{border-left-color:var(--green)}
+.doc-purple{border-left-color:var(--purple)}
+.doc-orange{border-left-color:var(--orange)}
 
 .quote-card{
   margin-top:20px;padding:14px 16px;border-radius:var(--radius);

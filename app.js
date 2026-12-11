@@ -523,6 +523,7 @@ function renderLoginPanel(){
         <span>还没有账号？</span>
         <button class="auth-link" id="goRegister">立即注册 ›</button>
       </div>
+      <button class="auth-cancel" id="loginCancel">取 消</button>
       <div class="auth-tip">账号须含英文和数字（≤8位），密码≤10位。同账号跨设备自动同步全部进度。</div>
     </div>`;
   const showErr=t=>{ const e=$('#loginErr'); if(e){ e.textContent=t; e.classList.add('show'); } };
@@ -542,6 +543,7 @@ function renderLoginPanel(){
   $('#loginBtn').onclick=doLogin;
   $('#loginPass').onkeydown=e=>{ if(e.key==='Enter') doLogin(); };
   $('#goRegister').onclick=renderRegisterPanel;
+  $('#loginCancel').onclick=closeSheet;
 }
 /* ---------- 注册界面（右下角入口进入） ---------- */
 function renderRegisterPanel(){
@@ -564,6 +566,7 @@ function renderRegisterPanel(){
       <div class="auth-foot">
         <button class="auth-link" id="backLogin">‹ 返回登录</button>
       </div>
+      <button class="auth-cancel" id="regCancel">取 消</button>
       <div class="auth-tip">账号须含英文和数字（例如 Eric0203），密码不超过 10 位。</div>
     </div>`;
   const showErr=t=>{ const e=$('#regErr'); if(e){ e.textContent=t; e.classList.add('show'); } };
@@ -579,6 +582,7 @@ function renderRegisterPanel(){
   };
   $('#regPass2').onkeydown=e=>{ if(e.key==='Enter') $('#regBtn').click(); };
   $('#backLogin').onclick=renderLoginPanel;
+  $('#regCancel').onclick=closeSheet;
 }
 /* ---------- 已登录：账号中心 ---------- */
 function renderAccountHome(s){
@@ -595,6 +599,7 @@ function renderAccountHome(s){
         <button class="btn btn-ghost btn-block" id="accSyncNow">↑ 立即同步</button>
         <button class="btn btn-ghost btn-block" id="accPull">↓ 拉取云端数据</button>
         <button class="btn btn-danger btn-block" id="accLogout">退出登录</button>
+        <button class="auth-cancel" id="accCancel">取 消</button>
       </div>
       <div class="auth-tip">同账号在任何设备登录都会自动读取同一份进度，无需手动上传下载。</div>
     </div>`;
@@ -615,6 +620,7 @@ function renderAccountHome(s){
     if(!confirm('退出后本机仍保留数据，但不再自动同步。确定退出？')) return;
     authLogout(); updateSyncBadge(); toast('已退出登录'); renderLoginPanel();
   };
+  $('#accCancel').onclick=closeSheet;
 }
 
 /* 连接：验证 Token 与仓库，读取云端；无数据则上传本机建立同步 */
